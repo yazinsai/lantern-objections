@@ -121,8 +121,9 @@ ul { padding-left: 20px; margin: 16px 0 22px }
 li { margin: 9px 0; padding-left: 4px }
 li::marker,article a { color: var(--accent) }
 .watch { margin-top: 16px; display: inline-flex; align-items: center; gap: 9px; background: var(--gold); color: #192238; padding: 12px 18px; font-weight: 600; font-size: 15px; border-radius: 30px; text-decoration: none }
-blockquote { border-top: 1px solid var(--line); padding: 16px 0; line-height: 1.55 }
-blockquote a { display: block; margin-top: 6px; font-size: 14px; text-underline-offset: 4px }
+.ep { display: block; border-top: 1px solid var(--line); padding: 12px 0; line-height: 1.4; color: inherit; text-decoration: none }
+.ep small { display: block; margin-top: 3px; font-size: 13px; color: var(--accent) }
+details summary { padding: 12px 0; font-size: 15px; color: var(--accent) }
 @media(min-width:621px) {
   .filter { position: absolute; top: 24px; right: max(var(--gutter), (100% - 1250px)/2); }
   .switch { margin-right: 162px }
@@ -235,7 +236,7 @@ body:has(dialog[open]) #night:not(.list) :is(header,.intro,.questions,#guide) { 
 <footer>
   <p>An unofficial, independent study of public debates. Not affiliated with The Muslim Lantern.</p>
   <p id="method"></p>
-  <p>AI summaries describe Muhammed Ali’s answers. Automatic transcripts can mishear names and Arabic terms, so quotes are approximate. Watch the clips for his exact words.</p>
+  <p>AI summaries describe Muhammed Ali’s answers. Automatic transcripts can mishear names and Arabic terms. Watch the clips for his exact words.</p>
   <p>We included videos of at least 10 minutes and excluded Shorts. Qwen3-ASR transcribed the audio, NVIDIA Nemotron separated the speakers and Claude identified and grouped the objections. Each objection counts once per debate, even if repeated.</p>
 </footer>
 <dialog aria-labelledby="question">
@@ -261,10 +262,11 @@ const time = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart
 const link = ({v,t}) => 'https://www.youtube.com/watch?v=' + encodeURIComponent(v) + '&t=' + Math.floor(t) + 's';
 const count = o => o.byGroup.get(group.value)?.size || 0;
 const questions = new Map();
-let categories, scene, ranked;
+let categories, scene, ranked, videos;
 
 function index(data) {
   categories = data.taxonomy.categories;
+  videos = new Map(data.videos.map(v => [v.id,v]));
   for (const category of categories) {
     category.short ||= category.name;
     for (const o of category.objections) {
@@ -318,12 +320,15 @@ function openAnswer(o) {
   const stats = ['Came up in ' + debates(all)];
   if (group.value !== 'all') stats.push(groups[group.value] + ' guests in ' + debates(count(o)));
   stats.push('Raised most by ' + leaders.map(k => groups[k]).join(' / ') + ' guests');
-  const quotes = new Map();
-  const rows = o.rows.filter(r => group.value === 'all' || r.w === group.value);
-  for (const r of rows) {
-    if (r.q && !quotes.has(r.v)) quotes.set(r.v,r);
-    if (quotes.size === 3) break;
-  }
+  // one link per debate, at the moment the question comes up, most-watched first
+  const seen = new Map();
+  for (const r of o.rows) if ((group.value === 'all' || r.w === group.value) && !seen.has(r.v)) seen.set(r.v,r);
+  const episodes = [...seen.values()].sort((a,b) => (videos.get(b.v)?.views || 0)-(videos.get(a.v)?.views || 0));
+  const views = n => n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,'')+'M views' : n >= 1e3 ? Math.round(n/1e3)+'K views' : n+' views';
+  const episode = r => {
+    const v = videos.get(r.v) || {};
+    return `<a class="ep" href="${link(r)}" target="_blank" rel="noopener">${escape((v.title || 'Debate').replace(/\s*[-|]?\s*Muhammed Ali\s*$/i,''))}<small>${[v.date?.slice(0,4), v.views && views(v.views), 'from '+time(r.t)+' ↗'].filter(Boolean).join(' · ')}</small></a>`;
+  };
   const none = o.answered === 'none', partial = o.answered === 'partial';
   $('#topic').textContent = o.category.short;
   $('article').innerHTML = `
@@ -337,8 +342,8 @@ function openAnswer(o) {
       ${none ? 'Watch the exchange' : 'Watch him answer'} (${time(o.clip.t)})</a>` : ''}
     ${o.answer ? '<small>AI summary of Muhammed Ali’s words. Check the clip for context.</small>' : ''}
     ${o.points?.length ? `<ul>${o.points.map(p => '<li>'+escape(p)+'</li>').join('')}</ul>` : ''}
-    ${quotes.size ? '<h3>In guests’ words</h3><small>Quotes come from automatic transcripts and may contain errors.</small>' : ''}
-    ${[...quotes.values()].map(r => `<blockquote>“${escape(r.q)}”<a href="${link(r)}" target="_blank" rel="noopener">${groups[r.w]} guest · ${time(r.t)} ↗</a></blockquote>`).join('')}`;
+    ${episodes.length ? `<h3>Watch the debates</h3>${episodes.slice(0,5).map(episode).join('')}` : ''}
+    ${episodes.length > 5 ? `<details><summary>${episodes.length-5} more debates</summary>${episodes.slice(5).map(episode).join('')}</details>` : ''}`;
   sheet.classList.toggle('guided',!!scene && !sky.hidden && !motion.matches);
   sheet.showModal();
   sheet.scrollTop = 0;
