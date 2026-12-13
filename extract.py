@@ -219,6 +219,8 @@ misheard words and Arabic terms, and speaker labels that are sometimes wrong.
 
 Write for someone with no background in religion or philosophy, reading on a phone:
 - question: the objection as the plain question a curious person would ask, at most 12 words.
+- label: the question condensed to 2-5 plain words, ideally still a question ("Who created God?"), at most 28 \
+characters, to float beside a lantern.
 - answer: his answer in one or two short sentences, at most 40 words, in plain everyday English (no jargon; explain \
 any Arabic term in a few words). State it as his answer, in his voice of reasoning, not as your own verdict.
 - points: 2 to 4 short supporting points he actually makes, at most 18 words each.
@@ -230,10 +232,10 @@ Only use what is in the excerpts. Do not add arguments he does not make."""
 ANSWER_SCHEMA = {
     "type": "object",
     "properties": {
-        "question": {"type": "string"}, "answer": {"type": "string"},
+        "question": {"type": "string"}, "label": {"type": "string"}, "answer": {"type": "string"},
         "points": {"type": "array", "items": {"type": "string"}},
         "best": {"type": "integer"}, "answered": {"type": "string", "enum": ["clear", "partial", "none"]}},
-    "required": ["question", "answer", "points", "best", "answered"], "additionalProperties": False,
+    "required": ["question", "label", "answer", "points", "best", "answered"], "additionalProperties": False,
 }
 
 
