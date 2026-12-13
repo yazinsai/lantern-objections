@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What people challenge The Muslim Lantern on</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --line: #e4e4e0;
+  --text-primary: #191919; --text-secondary: #666666; --track: #eef1f5;
+  --series-1: #257de0; --series-1-soft: #cce3fd;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --line: #2c2c2c;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --track: #23272d;
+    --series-1: #338ced; --series-1-soft: #1757ac;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 16px 12px 48px; }
+h1 { font-size: 20px; margin: 4px 0 2px; letter-spacing: -0.01em; }
+h2 { font-size: 15px; margin: 0 0 2px; }
+.sub { color: var(--text-secondary); margin: 0 0 12px; font-size: 13px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.tile b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--text-secondary); font-size: 12px; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; position: sticky; top: 0; z-index: 2;
+  background: var(--surface-0); padding: 6px 0; }
+.chip { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); border-radius: 999px;
+  padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+.chip small { color: inherit; opacity: .65; margin-left: 3px; }
+.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+.card .sub { margin-bottom: 8px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 30px 34px; align-items: center; gap: 8px;
+  padding: 5px 4px; border-radius: 6px; cursor: pointer; width: 100%; border: 0; background: none; color: inherit;
+  font: inherit; text-align: left; }
+.row:hover, .row:focus-visible { background: var(--track); outline: none; }
+.row.open { background: var(--track); }
+.lbl { min-width: 0; }
+.lbl .name { display: block; }
+.bar { height: 6px; margin-top: 4px; border-radius: 0 4px 4px 0; background: var(--series-1); min-width: 2px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.pct { text-align: right; color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.drill { margin: 2px 0 8px 10px; padding-left: 10px; border-left: 2px solid var(--line); }
+.desc { color: var(--text-secondary); font-size: 12px; margin: 0 0 6px 4px; }
+.ex { list-style: none; margin: 0 0 8px; padding: 0; }
+.ex li { padding: 8px 4px; border-top: 1px solid var(--line); }
+.ex q { display: block; font-style: italic; margin: 2px 0; }
+.ex .meta { color: var(--text-secondary); font-size: 12px; }
+.ex a { color: var(--series-1); text-decoration: none; }
+.ex a:hover { text-decoration: underline; }
+.tag { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-right: 4px; }
+.more { font: inherit; font-size: 12px; background: none; border: 0; color: var(--series-1); cursor: pointer; padding: 4px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.two .card { margin-bottom: 0; }
+#tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1); font-size: 12px;
+  padding: 4px 8px; border-radius: 6px; opacity: 0; transition: opacity .1s; z-index: 5; max-width: 260px; }
+footer { color: var(--text-secondary); font-size: 12px; margin-top: 16px; }
+@media (max-width: 600px) {
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .two { grid-template-columns: 1fr; }
+  h1 { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<main>
+  <h1>What people challenge The Muslim Lantern on</h1>
+  <p class="sub" id="sub">Loading…</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="filters" id="filters" role="group" aria-label="Who raised it"></div>
+  <section class="card">
+    <h2>Objections by category</h2>
+    <p class="sub">Number of debates where it came up. Tap a category for the specific objections, then tap one for what was said.</p>
+    <div id="cats"></div>
+  </section>
+  <section class="card">
+    <h2>Most common objections</h2>
+    <p class="sub">Across all categories.</p>
+    <div id="top"></div>
+  </section>
+  <div class="two">
+    <section class="card">
+      <h2>Who raises them</h2>
+      <p class="sub">Objections by the objector's worldview.</p>
+      <div id="who"></div>
+    </section>
+    <section class="card">
+      <h2>By year</h2>
+      <p class="sub">Debates analysed and objections per debate.</p>
+      <div id="years"></div>
+    </section>
+  </div>
+  <footer id="foot"></footer>
+</main>
+<div id="tip" role="tooltip"></div>
+</div>
+<script>
+const WV = {christian: "Christian", ex_muslim: "Ex-Muslim", atheist: "Atheist", agnostic: "Agnostic", jewish: "Jewish",
+  hindu: "Hindu", sikh: "Sikh", buddhist: "Buddhist", deist: "Deist", spiritual: "Spiritual", muslim: "Muslim",
+  other: "Other", unknown: "Unknown"};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+const mmss = s => s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
+  : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+let D, filter = "all", openCat = null, openObj = null, shown = {};
+
+fetch("site.json").then(r => r.json()).then(d => {
+  D = d;
+  D.vid = Object.fromEntries(d.videos.map(v => [v.id, v]));
+  D.obj = {}; D.catOf = {};
+  for (const c of d.taxonomy.categories) for (const o of c.objections) { D.obj[o.id] = o; D.catOf[o.id] = c.id; }
+  render();
+});
+
+function rows() { return D.objections.filter(o => filter === "all" || o.w === filter); }
+// a debate counts once per objection, however often it was repeated
+function videosBy(list, key) {
+  const m = {};
+  for (const o of list) (m[key(o)] ||= new Set()).add(o.v);
+  return Object.entries(m).map(([k, s]) => [k, s.size]).sort((a, b) => b[1] - a[1]);
+}
+function nVideos() {
+  return filter === "all" ? D.videos.length : new Set(rows().map(o => o.v)).size;
+}
+
+function bars(el, items, opts = {}) {
+  const max = Math.max(1, ...items.map(i => i.n));
+  el.innerHTML = items.map(i => `
+    <button class="row${i.open ? " open" : ""}" data-k="${esc(i.k)}" data-tip="${esc(i.tip || "")}" aria-expanded="${!!i.open}">
+      <span class="lbl"><span class="name">${esc(i.name)}</span><span class="bar" style="width:${(i.n / max * 100).toFixed(1)}%;display:block"></span></span>
+      <span class="num">${i.n}</span><span class="pct">${i.pct ?? ""}</span>
+    </button>${i.after || ""}`).join("");
+}
+
+function render() {
+  const list = rows(), nv = nVideos(), dates = D.videos.map(v => v.date).filter(Boolean).sort();
+  document.getElementById("sub").textContent =
+    `${D.objections.length.toLocaleString()} objections from ${D.videos.length} long-form debates on the channel, ` +
+    `${dates[0]?.slice(0, 4)}–${dates.at(-1)?.slice(0, 4)}. Pulled from automatic transcripts, then grouped into named objections.`;
+  const canon = new Set(list.map(o => o.c)).size;
+  const wv = videosBy(D.objections, o => o.w);
+  document.getElementById("tiles").innerHTML = [
+    [D.videos.length, "debates analysed"], [list.length.toLocaleString(), filter === "all" ? "objections raised" : `objections by ${WV[filter]}s`],
+    [canon, "distinct objections"], [(list.length / Math.max(1, nv)).toFixed(1), "objections per debate"]]
+    .map(([b, s]) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`).join("");
+
+  const counts = Object.fromEntries(videosBy(D.objections, o => o.w).map(([k]) => [k, D.objections.filter(o => o.w === k).length]));
+  const chips = ["all", ...wv.map(([k]) => k).filter(k => counts[k] >= 5)];
+  document.getElementById("filters").innerHTML = chips.map(k =>
+    `<button class="chip" data-w="${k}" aria-pressed="${filter === k}">${k === "all" ? "Everyone" : WV[k]}<small>${k === "all" ? D.objections.length : counts[k]}</small></button>`).join("");
+
+  // categories with drill-down
+  const pct = n => Math.round(n / Math.max(1, nv) * 100) + "%";
+  const cats = videosBy(list, o => D.catOf[o.c]);
+  const catName = Object.fromEntries(D.taxonomy.categories.map(c => [c.id, c]));
+  bars(document.getElementById("cats"), cats.map(([k, n]) => ({
+    k, n, name: catName[k].name, pct: pct(n), open: openCat === k,
+    tip: `${n} of ${nv} debates (${pct(n)}) · ${catName[k].description}`,
+    after: openCat === k ? drill(list.filter(o => D.catOf[o.c] === k), nv, catName[k]) : ""})));
+
+  bars(document.getElementById("top"), videosBy(list, o => o.c).slice(0, 15).map(([k, n]) => ({
+    k: "top:" + k, n, name: D.obj[k].name, pct: pct(n), open: openObj === "top:" + k,
+    tip: `${catName[D.catOf[k]].name} · ${D.obj[k].description}`,
+    after: openObj === "top:" + k ? examples(list.filter(o => o.c === k), "top:" + k, D.obj[k]) : ""})));
+
+  const all = D.objections.length;
+  bars(document.getElementById("who"), wv.filter(([k]) => counts[k] > 0).map(([k]) => ({
+    k: "w:" + k, n: counts[k], name: WV[k], pct: Math.round(counts[k] / all * 100) + "%",
+    tip: `${counts[k]} objections raised by ${WV[k]} guests (${Math.round(counts[k] / all * 100)}% of all)`})));
+
+  const yr = {};
+  for (const v of D.videos) if (v.date) (yr[v.date.slice(0, 4)] ||= {v: 0, o: 0}).v++;
+  for (const o of list) { const y = D.vid[o.v]?.date?.slice(0, 4); if (y && yr[y]) yr[y].o++; }
+  bars(document.getElementById("years"), Object.entries(yr).sort().map(([y, x]) => ({
+    k: "y:" + y, n: x.v, name: y, pct: (x.o / x.v).toFixed(1),
+    tip: `${x.v} debates in ${y}, ${x.o} objections (${(x.o / x.v).toFixed(1)} per debate)`})));
+
+  document.getElementById("foot").innerHTML =
+    `Long videos (10 min+) only, no shorts. Speech-to-text by Qwen3-ASR, speakers separated by NVIDIA Nemotron, ` +
+    `objections pulled out and grouped by Claude. Counts are per debate: an objection repeated within one debate counts once. ` +
+    `Transcripts mishear names and Arabic terms, so quotes are approximate. Updated ${D.generated}.`;
+}
+
+function drill(list, nv, cat) {
+  const items = videosBy(list, o => o.c);
+  const max = Math.max(1, ...items.map(i => i[1]));
+  return `<div class="drill"><p class="desc">${esc(cat.description)}</p>` + items.map(([k, n]) => {
+    const key = "c:" + k, open = openObj === key;
+    return `<button class="row${open ? " open" : ""}" data-k="${key}" data-tip="${esc(D.obj[k].description)}" aria-expanded="${open}">
+      <span class="lbl"><span class="name">${esc(D.obj[k].name)}</span><span class="bar" style="width:${(n / max * 100).toFixed(1)}%;display:block"></span></span>
+      <span class="num">${n}</span><span class="pct">${Math.round(n / Math.max(1, nv) * 100)}%</span></button>` +
+      (open ? examples(list.filter(o => o.c === k), key, D.obj[k]) : "");
+  }).join("") + "</div>";
+}
+
+function examples(list, key, obj) {
+  const lim = shown[key] || 5;
+  const sorted = [...list].sort((a, b) => (D.vid[b.v]?.views || 0) - (D.vid[a.v]?.views || 0));
+  return `<div class="drill"><p class="desc">${esc(obj.description)}</p><ul class="ex">` + sorted.slice(0, lim).map(o => {
+    const v = D.vid[o.v];
+    return `<li><span class="tag">${WV[o.w] || o.w}</span>${esc(o.s)}<q>${esc(o.q)}</q>
+      <span class="meta"><a href="https://www.youtube.com/watch?v=${o.v}&t=${o.t}s" target="_blank" rel="noopener">${esc(v.title)} · ${mmss(o.t)}</a> · ${v.date || ""}</span></li>`;
+  }).join("") + `</ul>${sorted.length > lim ? `<button class="more" data-more="${key}">Show ${Math.min(20, sorted.length - lim)} more of ${sorted.length - lim}</button>` : ""}</div>`;
+}
+
+document.addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (chip) { filter = chip.dataset.w; openObj = null; shown = {}; return render(); }
+  const more = e.target.closest("[data-more]");
+  if (more) { shown[more.dataset.more] = (shown[more.dataset.more] || 5) + 20; return render(); }
+  if (e.target.closest("a")) return;
+  const row = e.target.closest(".row");
+  if (!row) return;
+  const k = row.dataset.k;
+  if (k.startsWith("c:") || k.startsWith("top:")) openObj = openObj === k ? null : k;
+  else if (!k.includes(":")) { openCat = openCat === k ? null : k; openObj = null; }
+  else return;
+  render();
+});
+const tip = document.getElementById("tip");
+document.addEventListener("pointermove", e => {
+  const row = e.pointerType === "mouse" && e.target.closest(".row[data-tip]");
+  if (!row || !row.dataset.tip) { tip.style.opacity = 0; return; }
+  tip.textContent = row.dataset.tip;
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - 270) + "px";
+  tip.style.top = (e.clientY + 14) + "px";
+  tip.style.opacity = 1;
+});
+</script>
+</body>
+</html>
