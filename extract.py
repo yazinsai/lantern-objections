@@ -1,6 +1,6 @@
 """Find the objections non-Muslims and ex-Muslims raise in each debate, then normalise them.
 
-ANTHROPIC_API_KEY=... uv run --with anthropic python extract.py <step>
+uv run --with anthropic python extract.py <step>   (key in .env)
   submit     one batch request per transcript in data/transcripts -> data/batches.json
   collect    batch results -> data/extract/<id>.json
   taxonomy   all objections -> data/taxonomy.json (categories + canonical objections)
@@ -18,7 +18,8 @@ WORLDVIEWS = ["christian", "ex_muslim", "atheist", "agnostic", "jewish", "hindu"
 
 def client():
     import anthropic
-    return anthropic.Anthropic()
+    key = dict(l.split("=", 1) for l in open(".env").read().split()).get("ANTHROPIC_API_KEY")  # this project's own key
+    return anthropic.Anthropic(api_key=key)
 
 
 def mmss(s):
