@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questions about Islam · Lantern Objections</title>
+<meta name="description" content="Explore the objections guests raise most often in The Muslim Lantern’s debates and watch Muhammed Ali respond.">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:#faf8f2; --card:#fffefa; --ink:#26231f; --muted:#70695f;
+  --line:#e4ded3; --accent:#a94b09; --amber:#e58b25; --wash:#faebd6;
+  --sky:#f8d39463; --serif:Georgia,"Times New Roman",serif;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --paper:#151617; --card:#1e1f20; --ink:#f9f3e9; --muted:#beb6ac;
+    --line:#393837; --accent:#ffb968; --amber:#ffb250; --wash:#392919; --sky:#bc66162a;
+  }
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+button,input,select { font:inherit; color:inherit }
+button,a,select,summary { cursor:pointer; -webkit-tap-highlight-color:transparent }
+button { background:none; border:0; padding:0; text-align:left }
+a { color:inherit; text-underline-offset:4px }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+[hidden] { display:none!important }
+h1,h2,h3,p,blockquote { margin:0 }
+h1,h2,h3,.brand { font-family:var(--serif); font-weight:normal; line-height:1.08; letter-spacing:-.035em }
+h2 { font-size:clamp(26px,3.4vw,40px) }
+svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+header,main,footer { width:min(1100px,90%); margin:auto }
+header,nav,.brand,.hint,.controls,.meta,.play,#topic,.more,.back { display:flex; align-items:center }
+header { height:76px; justify-content:space-between; border-bottom:1px solid var(--line) }
+.brand { font-size:24px; gap:10px; font-weight:bold }
+.brand svg { width:32px; height:40px; color:var(--accent); stroke-width:1.6 }
+nav { gap:28px; font-size:14px; font-weight:500 }
+nav a { text-decoration:none; padding-block:10px }
+nav a:hover,footer a:hover { color:var(--accent) }
+.hero { display:grid; grid-template-columns:40% 60%; align-items:center; padding:16px 0 30px }
+.intro { padding-left:4% }
+.hero:has(#explore[hidden]) { display:block }
+.hero:has(#explore[hidden]) .intro { padding:20px 0 }
+.hero:has(#explore[hidden]) br { display:none }
+h1 { font-size:clamp(62px,6.9vw,86px); letter-spacing:-.059em; line-height:.97 }
+em { color:var(--accent); font-weight:normal }
+.intro p { margin-top:22px; max-width:385px; font-size:18px; color:var(--muted); line-height:1.55 }
+#map { position:relative; height:clamp(295px,28vw,365px); background:radial-gradient(ellipse closest-side,var(--sky),transparent 100%) }
+#space,#labels { position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; cursor:grab }
+#space:active { cursor:grabbing }
+#labels { pointer-events:none; overflow:hidden }
+.label {
+  position:absolute; top:0; left:0; white-space:nowrap; border-radius:20px; background:color-mix(in srgb,var(--card) 92%,transparent);
+  color:var(--ink); padding:4px 11px; box-shadow:0 1px 5px #30160720; font-size:13px; font-weight:600;
+}
+.label b { margin-left:6px; font-size:.9em; color:var(--muted); font-weight:500 }
+.hint { gap:6px; justify-content:center; color:var(--muted); font-size:13px }
+.hint svg { width:17px }
+#inside { position:absolute; inset:3% 0 3% 32%; display:flex; flex-direction:column; gap:8px }
+.back { font-weight:600; gap:7px; min-height:42px; width:fit-content; padding:5px 14px; border-radius:24px; background:var(--card); box-shadow:0 1px 6px #0001 }
+#names { overflow-y:auto; padding:4px; scrollbar-width:thin }
+#names button { display:block; background:var(--card); font:17px/1.25 var(--serif); padding:10px 12px; border-radius:12px; margin-bottom:6px; width:100% }
+#names button:hover,.back:hover { color:var(--accent) }
+#names b { color:var(--muted); font:13px system-ui; white-space:nowrap }
+.reading { max-width:918px; margin:auto }
+section { scroll-margin-top:24px }
+#questions { border-top:1px solid var(--line); padding-top:34px }
+.controls { margin:20px 0 14px; gap:12px }
+.controls label { position:relative; display:flex; align-items:center; min-width:0 }
+.controls svg { position:absolute; left:16px; color:var(--muted); pointer-events:none }
+.search { flex:1 }
+input,select { height:50px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:0 14px 0 48px; width:100% }
+input::placeholder { color:var(--muted); opacity:1 }
+select { appearance:none; padding-right:40px; font-weight:500 }
+.controls .chevron { left:auto; right:14px; width:16px }
+#topic { gap:10px; margin:0 0 12px; font-size:14px; flex-wrap:wrap; color:var(--muted) }
+#topic button,.more { color:var(--accent); background:var(--wash); padding:9px 14px; border-radius:22px; font-weight:600 }
+#status { color:var(--muted); margin-bottom:12px }
+#status:empty { margin:0 }
+details { background:var(--card); border:1px solid var(--line); border-radius:16px; margin-bottom:12px; scroll-margin-top:16px }
+details:hover,details[open] { border-color:color-mix(in srgb,var(--amber) 65%,var(--line)) }
+summary { display:grid; grid-template-columns:42px 1fr 38px; align-items:center; gap:16px; list-style:none; padding:22px 24px; border-radius:inherit }
+summary::-webkit-details-marker { display:none }
+.rank { color:var(--accent); font:italic 28px var(--serif); text-align:center; font-variant-numeric:tabular-nums }
+.question { display:block; font:26px/1.18 var(--serif); letter-spacing:-.022em }
+.meta { margin-top:9px; gap:12px; font-size:13px; color:var(--muted); flex-wrap:wrap }
+.tag { display:inline-flex; gap:6px; align-items:center; font-weight:550; color:var(--ink) }
+.tag::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--color) }
+.bar { display:inline-block; height:5px; width:70px; background:var(--line); border-radius:6px; margin:0 8px 2px 0 }
+.bar i { display:block; background:var(--color); height:100%; border-radius:inherit }
+.plus { border-radius:50%; color:var(--accent); display:grid; place-items:center; height:38px; background:var(--wash) }
+[open] .plus svg { transform:rotate(45deg) }
+.answer { margin:0 82px 30px; border-top:1px solid var(--line); padding-top:22px }
+h3 { font:600 14px system-ui; color:var(--accent); letter-spacing:0; margin-bottom:10px }
+.answer p { font:23px/1.45 var(--serif) }
+.answer ul { padding-left:20px; line-height:1.6 }
+.answer li { margin-bottom:6px }
+li::marker { color:var(--accent) }
+.play { width:fit-content; gap:8px; text-decoration:none; font-size:15px; font-weight:600; color:var(--accent); margin:20px 0 30px }
+.play:hover,blockquote a:hover { text-decoration:underline }
+.play svg { fill:currentColor; width:16px }
+blockquote { padding-left:16px; border-left:2px solid var(--line); margin:14px 0; color:var(--muted) }
+blockquote a { display:block; font-size:14px; color:var(--ink); margin-top:4px; width:fit-content }
+.more { margin:22px auto; padding:12px 22px; gap:8px }
+.more:hover,#topic button:hover { text-decoration:underline }
+#compare,footer { margin-top:56px; padding-top:34px; border-top:1px solid var(--line) }
+#compare p { color:var(--muted); margin:10px 0 22px }
+#groups { display:grid; gap:12px; grid-template-columns:repeat(3,1fr) }
+.group { padding:18px; border-radius:16px; border:1px solid var(--line); background:var(--card) }
+.group:hover { border-color:var(--amber) }
+.group strong { font:22px var(--serif) }
+.group small { display:block; color:var(--muted); margin:2px 0 12px }
+.group span { display:flex; align-items:center; justify-content:space-between; background:linear-gradient(to right,color-mix(in srgb,var(--color) 23%,transparent) var(--width),transparent var(--width)); padding:5px 8px; margin-top:5px; font-size:14px; border-radius:4px }
+.group b { font-weight:600 }
+footer { padding-bottom:50px; max-width:918px; color:var(--muted); font-size:14px; line-height:1.65 }
+footer h2 { color:var(--ink); font-size:25px; margin-bottom:12px }
+footer a { display:inline-block; margin-top:16px }
+@media(max-width:820px) {
+  .hero { grid-template-columns:43% 57% }
+  .intro { padding:0 }
+  h1 { font-size:54px }
+  .intro p { font-size:16px }
+  #groups { grid-template-columns:repeat(2,1fr) }
+  .label { font-size:11px; padding:3px 8px }
+}
+@media(max-width:680px) {
+  header,main,footer { width:calc(100% - 32px) }
+  header { height:56px }
+  .brand { font-size:clamp(15px,4.8vw,19px); gap:5px }
+  .brand svg { width:23px; height:30px }
+  nav { font-size:clamp(10px,3.35vw,12px) }
+  nav a:last-child { display:none }
+  .hero { display:block; padding:22px 0 16px }
+  h1 { font-size:clamp(31px,9.6vw,52px); line-height:1.05; text-align:center }
+  h1 br { display:none }
+  .intro p { font-size:14px; text-align:center; margin:9px auto 5px; line-height:1.4; max-width:380px }
+  #map { height:clamp(166px,51vw,275px) }
+  .hint { font-size:11px; gap:4px }
+  #inside { inset:0 0 0 14%; gap:1px }
+  #names button { font-size:15px; padding:9px }
+  .back { font-size:13px; min-height:36px }
+  .label { font-size:10.5px; padding:3px 7px }
+  .label b { display:none }
+  .hint { text-align:center }
+  #questions { padding-top:19px }
+  h2 { font-size:clamp(23px,6.7vw,32px) }
+  .controls { margin:14px 0 12px; gap:7px }
+  input,select { height:44px; padding:0 6px 0 33px; border-radius:10px }
+  select { padding:0 26px 0 10px; font-size:14px; width:114px }
+  .controls svg { width:17px; left:10px }
+  .controls .chevron { right:8px; width:14px }
+  .people svg:first-child,.bar { display:none }
+  summary { grid-template-columns:21px 1fr 29px; gap:9px; padding:16px 12px; align-items:start }
+  .rank { font-size:18px; padding-top:1px }
+  details:nth-child(n+100) .rank { font-size:14px }
+  .question { font-size:20px; line-height:1.22 }
+  .plus { height:29px }
+  .plus svg { width:17px }
+  .meta { margin-top:8px; gap:3px 10px; font-size:12px }
+  .answer { margin:0 16px 20px; padding-top:16px }
+  .answer p { font-size:20px }
+  .answer ul,blockquote { font-size:15px }
+  .more { font-size:14px }
+  #compare,footer { margin-top:34px; padding-top:24px }
+  #groups { grid-template-columns:1fr }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 40" aria-hidden="true">
+      <circle cx="16" cy="5" r="2.6"/><path d="M5 15 16 8l11 7-3 17H8zM5 15h22M8 32l8 5 8-5M11 15l1 17m9-17-1 17M8 35h16"/>
+      <path d="m16 17 1.6 4.6L21 23l-3.4 1.5L16 29l-1.6-4.5L11 23l3.4-1.4Z" fill="var(--amber)" stroke="none"/>
+    </svg>
+    Lantern Objections
+  </div>
+  <nav><a href="#compare">Who asks what ↓</a><a href="#method">How we counted</a></nav>
+</header>
+<main>
+  <div class="hero">
+    <div class="intro">
+      <h1>Questions <br>about <em>Islam</em></h1>
+      <p id="intro">What guests asked in The Muslim Lantern’s debates and how Muhammed Ali responded.</p>
+    </div>
+    <div id="explore">
+      <div id="map">
+        <canvas id="space" aria-hidden="true"></canvas>
+        <div id="labels" aria-hidden="true"></div>
+        <div id="inside" hidden>
+          <button class="back" id="back"></button>
+          <div id="names"></div>
+        </div>
+      </div>
+      <p class="hint" id="hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5"/></svg>
+        Drag to spin · Tap a topic · Bigger means more debates
+      </p>
+    </div>
+  </div>
+  <div class="reading">
+    <section id="questions">
+      <h2>The questions people ask most</h2>
+      <div class="controls">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="search" placeholder="Search questions" aria-label="Search questions" autocomplete="off">
+        </label>
+        <label class="people">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7" r="3.5"/><path d="M3 20v-1a7 6 0 0 1 14 0v1M16 4a3.5 3.5 0 0 1 0 6.5m2 3a6 6 0 0 1 3 6"/></svg>
+          <select id="audience" aria-label="Filter by guest worldview"><option value="">Everyone</option></select>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </label>
+      </div>
+      <div id="topic" hidden></div>
+      <p role="status" id="status">Loading questions…</p>
+      <div id="list"></div>
+      <button class="more" id="more" hidden></button>
+    </section>
+    <section id="compare" hidden>
+      <h2>Who asks what</h2>
+      <p>The top three topics for each group, by number of debates. Tap a group to see its questions.</p>
+      <div id="groups"></div>
+      <button class="more" id="others"></button>
+    </section>
+  </div>
+</main>
+<footer id="method">
+  <h2>How we counted</h2>
+  <p>An unofficial, independent study of public debates. Not affiliated with The Muslim Lantern.</p>
+  <p>We included debates of 10 minutes or longer and excluded Shorts. Each question counts once per debate, even if a guest repeats it. A debate can cover several topics and include guests with different views.</p>
+  <p>Qwen3-ASR transcribed the videos automatically. NVIDIA Nemotron separated the speakers and Claude identified and grouped objections. Quotes may contain errors, especially in names and Arabic terms. Answers are AI summaries of what Muhammed Ali said in these debates. <span id="updated"></span></p>
+  <a href="#">Back to top ↑</a>
+</footer>
+<script type="module">
+const $ = id => document.getElementById(id);
+const escape = value => String(value).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
+const groups = {
+  christian:"Christian", atheist:"Atheist", agnostic:"Agnostic", ex_muslim:"Ex-Muslim",
+  muslim:"Muslim", spiritual:"Spiritual", jewish:"Jewish", hindu:"Hindu", sikh:"Sikh",
+  buddhist:"Buddhist", deist:"Deist", other:"Other", unknown:"Unknown"
+};
+const colors = ["#249b90","#e77e45","#809a52","#6395c5","#6479ae","#da7553","#da9660",
+  "#f3a11f","#9a83c1","#c16d88","#4f9ca6","#72a078","#ae796a","#95a660"];
+const byCount = (a,b) => b.count - a.count;
+const distinct = rows => new Set(rows.map(r => r.v)).size;
+const normalize = s => s.toLowerCase().normalize("NFD").replace(/[’'\u0300-\u036f]/g,"");
+const debates = n => n + (n === 1 ? " debate" : " debates");
+
+function rank(data, worldview) {
+  const rows = data.objections.filter(r => !worldview || r.w === worldview);
+  const mentions = new Map();
+  for (const row of rows) {
+    if (!mentions.has(row.c)) mentions.set(row.c, []);
+    mentions.get(row.c).push(row);
+  }
+  const topics = data.taxonomy.categories.map((cat,i) => {
+    const questions = cat.objections.filter(o => mentions.has(o.id)).map(o => {
+      const examples = mentions.get(o.id);
+      return {...o, examples, count:distinct(examples), topic:cat.id, tag:cat.short || cat.name,
+        question:o.question || o.name, color:colors[i]};
+    }).sort(byCount);
+    return {id:cat.id, tag:cat.short || cat.name, plain:cat.plain || cat.description, color:colors[i],
+      questions, count:distinct(questions.flatMap(q => q.examples))};
+  }).filter(t => t.count).sort(byCount);
+  return {worldview, count:worldview ? distinct(rows) : data.videos.length, topics,
+    questions:topics.flatMap(t => t.questions).sort(byCount)};
+}
+
+function time(seconds) {
+  const mm = Math.floor(seconds / 60);
+  const pad = n => String(n).padStart(2,"0");
+  return (mm >= 60 ? Math.floor(mm/60) + ":" + pad(mm%60) : mm) + ":" + pad(seconds%60);
+}
+const clipUrl = row => "https://www.youtube.com/watch?v=" + encodeURIComponent(row.v) + "&amp;t=" + row.t + "s";
+
+function answer(q) {
+  const unique = new Map();
+  for (const row of q.examples) {
+    if (row.q && !unique.has(row.v)) unique.set(row.v,row);
+    if (unique.size === 3) break;
+  }
+  const heading = q.answered === "partial" ? "His answer covers part of the question" :
+    q.answered === "none" ? "He doesn’t give a clear answer in these debates" : "Muhammed Ali’s answer";
+  return `<div class="answer">
+    ${q.answer || q.answered === "none" ? `<h3>${heading}</h3>` : ""}
+    ${q.answer ? `<p>${escape(q.answer)}</p>` : ""}
+    ${q.points?.length ? `<ul>${q.points.map(p => `<li>${escape(p)}</li>`).join("")}</ul>` : ""}
+    ${q.clip ? `<a class="play" href="${clipUrl(q.clip)}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 17 10 4 18Z"/></svg>
+      ${q.answered === "none" ? "Watch the discussion" : "Watch him answer"} (${time(q.clip.t)})</a>` : ""}
+    <h3>In the guests’ words</h3>
+    ${[...unique.values()].map(r => `<blockquote>“${escape(r.q)}”
+      <a href="${clipUrl(r)}" target="_blank" rel="noopener">${groups[r.w]} · ${time(r.t)} ↗</a></blockquote>`).join("")}
+  </div>`;
+}
+
+function card(q,i,total,maximum) {
+  return `<details style="--color:${q.color}">
+    <summary>
+      <span class="rank">${String(i+1).padStart(2,"0")}</span>
+      <span><span class="question">${escape(q.question)}</span>
+        <span class="meta">
+          <span class="tag">${escape(q.tag)}</span>
+          <span><span class="bar"><i style="width:${100*q.count/maximum}%"></i></span>${q.count} of ${debates(total)}</span>
+        </span>
+      </span>
+      <span class="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></span>
+    </summary>
+    ${answer(q)}
+  </details>`;
+}
+
+function start(data) {
+  const everyone = rank(data,"");
+  const audiences = Object.keys(groups).map(key => rank(data,key)).filter(a => a.count).sort(byCount);
+  const search = $("search"), select = $("audience"), list = $("list");
+  let current = everyone, topic = null, results = [], globe;
+  $("intro").textContent = `Explore ${everyone.questions.length} questions raised in ${debates(everyone.count)}, with answers from Muhammed Ali.`;
+  $("updated").textContent = `Updated ${data.generated}.`;
+  for (const a of audiences) select.add(new Option(groups[a.worldview],a.worldview));
+
+  function append(limit) {
+    const first = list.children.length;
+    const html = results.slice(first,limit).map((q,i) => card(q,first+i,current.count,results[0].count));
+    list.insertAdjacentHTML("beforeend",html.join(""));
+    $("more").hidden = limit >= results.length;
+    $("more").textContent = `Show more questions (${results.length - list.children.length} left) ↓`;
+  }
+
+  function showQuestions() {
+    const query = normalize(search.value.trim());
+    results = (topic || current).questions.filter(q =>
+      normalize([q.question,q.name,q.tag,q.description].join(" ")).includes(query));
+    $("status").textContent = !results.length ? "No matches. Try another word or guest group." :
+      query ? results.length + (results.length === 1 ? " question" : " questions") : "";
+    list.replaceChildren();
+    append(10);
+  }
+
+  function setTopic(t) {
+    topic = t;
+    $("topic").hidden = $("inside").hidden = !t;
+    $("hint").hidden = !!t;
+    $("topic").replaceChildren();
+    $("names").replaceChildren();
+    if (t) {
+      search.value = "";
+      $("topic").innerHTML = `<button>× ${escape(t.tag)}</button> ${escape(t.plain)}`;
+      $("topic").firstElementChild.onclick = () => { setTopic(null); search.focus({preventScroll:true}); };
+      $("back").textContent = "← All topics · " + t.tag;
+      $("names").innerHTML = t.questions.map(q => `<button>${escape(q.question)} <b>· ${debates(q.count)}</b></button>`).join("");
+      $("names").scrollTop = 0;
+    }
+    showQuestions();
+    globe?.focus(t);
+  }
+
+  $("names").onclick = event => {
+    const label = event.target.closest("button");
+    if (!label) return;
+    const index = [...$("names").children].indexOf(label);
+    search.value = "";
+    showQuestions();
+    if (index >= list.children.length) append(index + 1);
+    const chosen = list.children[index];
+    chosen.open = true;
+    chosen.querySelector("summary").focus({preventScroll:true});
+    chosen.scrollIntoView({block:"start"});
+  };
+  $("back").onclick = () => setTopic(null);
+  $("more").onclick = () => {
+    const first = list.children.length;
+    append(first + 10);
+    list.children[first].firstElementChild.focus({preventScroll:true});
+  };
+  list.addEventListener("toggle", event => {
+    const item = event.target;
+    if (item.open && item.getBoundingClientRect().top > window.innerHeight * .45) {
+      item.scrollIntoView({block:"start"});
+    }
+  },true);
+  search.oninput = showQuestions;
+  select.onchange = () => {
+    current = audiences.find(a => a.worldview === select.value) || everyone;
+    setTopic(null);
+    globe?.update(current.topics);
+  };
+  showQuestions();
+
+  $("compare").hidden = false;
+  $("groups").innerHTML = audiences.map((a,i) => `
+    <button class="group" value="${a.worldview}" ${i >= 6 ? "hidden" : ""}>
+      <strong>${groups[a.worldview]}</strong><small>${debates(a.count)}</small>
+      ${a.topics.slice(0,3).map(t => `<span style="--color:${t.color};--width:${100*t.count/a.count}%">${escape(t.tag)} <b>${t.count}</b></span>`).join("")}
+    </button>`).join("");
+  $("others").hidden = audiences.length <= 6;
+  $("others").textContent = "Show all guest groups ↓";
+  $("others").onclick = () => {
+    for (const group of $("groups").children) group.hidden = false;
+    $("others").hidden = true;
+    $("groups").children[6].focus({preventScroll:true});
+  };
+  $("groups").onclick = event => {
+    const group = event.target.closest("button");
+    if (!group) return;
+    search.value = "";
+    select.value = group.value;
+    select.onchange();
+    select.focus({preventScroll:true});
+    $("questions").scrollIntoView();
+  };
+
+  const canvas = $("space");
+  const gl = canvas.getContext("webgl2",{alpha:true, antialias:true});
+  if (!gl) { $("explore").hidden = true; return; }
+  import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js").then(THREE => {
+    globe = makeGlobe(THREE,canvas,gl,everyone.topics,setTopic);
+    globe.update(current.topics);
+  }).catch(() => { $("explore").hidden = true; });
+}
+
+// Fit largest first. Place each new sphere against a neighbor, as close to the center as possible.
+function pack(radii, aspect) {
+  const placed = [];
+  for (const r of radii) {
+    let best = Infinity, next = {x:0,y:0,z:0,r};
+    for (const p of placed) {
+      for (let i=0; i<72; i++) {
+        const a = i * 2.4;
+        const dz = aspect === 1 ? (i / 71 - .5) * 1.65 : .14 * Math.sin(i);
+        const d = (p.r + r) * 1.045;
+        const horizontal = d * Math.sqrt(1 - dz*dz);
+        const x = p.x + horizontal*Math.cos(a), y = p.y + horizontal*Math.sin(a), z = p.z + d*dz;
+        const score = (x/aspect)**2 + y*y + 1.7*z*z;
+        if (score >= best || placed.some(s => (x-s.x)**2+(y-s.y)**2+(z-s.z)**2 < (s.r+r)**2)) continue;
+        best = score;
+        next = {x,y,z,r};
+      }
+    }
+    placed.push(next);
+  }
+  return placed;
+}
+
+function makeGlobe(T,canvas,context,topics,selectTopic) {
+  const renderer = new T.WebGLRenderer({canvas,context,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(1.75,devicePixelRatio));
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-1,1,1,-1,.1,6000);
+  camera.position.z = 3000;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const vertexShader = `
+    varying vec3 n;
+    varying vec3 tint;
+    void main() {
+      n = normalMatrix * mat3(instanceMatrix) * normal;
+      tint = instanceColor;
+      gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position,1.);
+    }`;
+  const fragmentShader = `
+    varying vec3 n;
+    varying vec3 tint;
+    uniform bool dark;
+    void main() {
+      vec3 N = normalize(n);
+      vec3 L = normalize(vec3(-.5,.7,.55));
+      float rim = 1. - max(0., N.z);
+      float light = max(0., dot(N,L));
+      float glint = pow(max(0.,dot(N,normalize(vec3(-.38,.5,.8)))),48.);
+      float arc = smoothstep(.22,.9,light)*exp(-pow(abs(N.z-.49)*16.,2.));
+      #ifdef SHELL
+        vec3 color = mix(tint,vec3(1.), .15 + .42 * light);
+        float alpha = .08 + .57*pow(rim,1.35) + .19*light;
+        color = mix(color,tint,smoothstep(.4,.9,rim));
+        float reflection = .93*arc + .55*glint + .65*pow(rim,6.);
+        color = mix(color,vec3(1.),reflection);
+        gl_FragColor = vec4(color, min(1.,alpha+reflection));
+      #else
+        vec3 color = tint * (.60 + .52*light) + .12*light;
+        color += (.26 + .26*tint) * pow(max(0.,N.z),4.);
+        color += tint * .42*pow(max(0.,dot(N,-L)),2.) + .23*pow(rim,2.);
+        color += vec3(.84*glint + .28*arc);
+        if (dark) color += tint * .21;
+        gl_FragColor = vec4(color,1.);
+      #endif
+    }`;
+  function spheres(size, shell) {
+    const geometry = new T.SphereGeometry(1,shell ? 42 : 18,shell ? 28 : 12);
+    const material = new T.ShaderMaterial({
+      vertexShader,fragmentShader, defines:shell ? {SHELL:1} : {}, uniforms:{dark:{value:dark.matches}},
+      transparent:shell,depthWrite:!shell
+    });
+    const mesh = new T.InstancedMesh(geometry,material,size);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  }
+  const shells = spheres(topics.length,true);
+  const pearls = spheres(topics.reduce((n,t) => n + t.questions.length,0),false);
+  const bubbles = topics.map(t => {
+    const label = document.createElement("span");
+    label.className = "label";
+    $("labels").append(label);
+    const color = new T.Color(t.color).convertLinearToSRGB();
+    return {id:t.id, label, color, center:new T.Vector3(), target:new T.Vector3(), radius:0, size:0};
+  });
+
+  let width, height, shown = [], focus = null, visible = false, frame = 0, last = 0;
+  let pitch = 0, yaw = 0, clock = 0, zoom = 1, hover = null;
+  const turn = new T.Euler(), rotation = new T.Quaternion();
+  const point = new T.Vector3(), matrix = new T.Matrix4();
+  const pointers = new Map();
+  function sizeMap() {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    renderer.setSize(width,height,false);
+    Object.assign(camera,{left:-width/2,right:width/2,top:height/2,bottom:-height/2});
+    camera.updateProjectionMatrix();
+    layout();
+  }
+
+  function layout() {
+    if (!shown.length) return;
+    const outer = pack(shown.map(t => Math.sqrt(t.count)),width / height);
+    const left = Math.min(...outer.map(p => p.x-p.r)), right = Math.max(...outer.map(p => p.x+p.r));
+    const bottom = Math.min(...outer.map(p => p.y-p.r)), top = Math.max(...outer.map(p => p.y+p.r));
+    const scale = .95 * Math.min(width/(right-left),height/(top-bottom));
+    const inner = shown.map(t => pack(t.questions.map(q => Math.sqrt(q.count)),1));
+    // One scale across all topics keeps the same debate count the same size.
+    const unit = Math.min(...inner.map((set,i) => outer[i].r / Math.max(...set.map(p => Math.hypot(p.x,p.y,p.z)+p.r))));
+    for (const b of bubbles) {
+      const i = shown.findIndex(t => t.id === b.id);
+      b.topic = shown[i];
+      b.size = 0;
+      b.label.hidden = true;
+      if (i < 0) continue;
+      const p = outer[i];
+      const depth = Math.sin(i*2.4) * (top-bottom) * .28;
+      b.target.set(p.x-(left+right)/2,p.y-(bottom+top)/2,p.z+depth).multiplyScalar(scale);
+      b.size = p.r*scale;
+      b.inner = inner[i];
+      b.unit = unit/p.r * .94;
+      b.label.innerHTML = escape(b.topic.tag) + "<b>" + b.topic.count + "</b>";
+      if (!b.radius) b.center.copy(b.target);
+    }
+    draw();
+  }
+
+  function draw() {
+    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(render);
+  }
+
+  function render(now) {
+    frame = 0;
+    if (!visible || document.hidden) return;
+    const dt = Math.min((now-last)/1000,.05);
+    last = now;
+    const spin = !motion.matches && !pointers.size && !hover && !focus;
+    if (spin) clock += dt;
+    turn.set(pitch + .09*Math.sin(clock*.42),yaw + .21*Math.sin(clock*.29),0);
+    rotation.setFromEuler(turn);
+    const ease = motion.matches ? 1 : 1-Math.exp(-dt*10);
+    let moving = false;
+    shells.count = pearls.count = 0;
+    for (const b of bubbles) {
+      const selected = focus && focus === b.topic;
+      point.copy(b.target).multiplyScalar(zoom).applyQuaternion(rotation);
+      if (selected) point.set(Math.min(0,height*.49-width*.5),0,0);
+      const size = focus ? (selected ? height*.49 : 0) : b.size * zoom;
+      b.center.lerp(point,ease);
+      b.radius += (size-b.radius)*ease;
+      if (Math.abs(b.radius-size) > .1 || b.center.distanceToSquared(point) > .1) moving = true;
+      if (focus && !b.label.hidden) b.label.hidden = true;
+      if (b.radius < .2) continue;
+      const r = b.radius;
+      matrix.makeScale(r,r,r).setPosition(b.center);
+      shells.setMatrixAt(shells.count,matrix);
+      shells.setColorAt(shells.count++,b.color);
+      const k = b.unit * r;
+      for (const p of b.inner) {
+        point.set(p.x,p.y,p.z).multiplyScalar(k).applyQuaternion(rotation).add(b.center);
+        matrix.makeScale(k*p.r,k*p.r,k*p.r).setPosition(point);
+        pearls.setMatrixAt(pearls.count,matrix);
+        pearls.setColorAt(pearls.count++,b.color);
+      }
+    }
+    for (const mesh of [shells,pearls]) {
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.instanceColor.needsUpdate = true;
+      mesh.material.uniforms.dark.value = dark.matches;
+    }
+    renderer.render(scene,camera);
+    if (!focus) labels();
+    if (spin || moving) draw();
+  }
+
+  function labels() {
+    const used = [];
+    const limit = width < 440 ? 3 : 6;
+    const main = shown.slice(0,limit).map(t => bubbles.find(b => b.topic === t));
+    if (hover) main.unshift(hover);
+    for (const b of main) {
+      const x = width/2+b.center.x;
+      const offset = width < 440 && b.topic !== shown[0] ? -.65 : .32;
+      const y = height/2-b.center.y + b.radius*offset;
+      if (x < 0 || x > width || y < 0 || y > height || b.radius < 5) continue;
+      if (used.some(pos => Math.abs(x-pos.x) < (width < 440 ? 96 : 130) && Math.abs(y-pos.y) < (width < 440 ? 23 : 30))) continue;
+      used.push({x,y,b});
+      b.label.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+    }
+    for (const b of bubbles) {
+      const show = used.some(pos => pos.b === b);
+      if (show === b.label.hidden) b.label.hidden = !show;
+    }
+  }
+
+  function pick(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX-rect.left-width/2, y = height/2-e.clientY+rect.top;
+    for (const b of bubbles) {
+      if (b.label.hidden) continue;
+      const label = b.label.getBoundingClientRect();
+      if (e.clientX >= label.left && e.clientX <= label.right && e.clientY >= label.top && e.clientY <= label.bottom) return b;
+    }
+    let front = null, depth = -Infinity;
+    for (const b of bubbles) {
+      const z2 = b.radius**2-(x-b.center.x)**2-(y-b.center.y)**2;
+      if (!b.topic || z2 < 0) continue;
+      const z = b.center.z + Math.sqrt(z2);
+      if (z > depth) { front = b; depth = z; }
+    }
+    return front;
+  }
+
+  let startX, startY, dragged, distance;
+  function span() {
+    const [a,b] = [...pointers.values()];
+    return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  }
+  canvas.onpointerdown = e => {
+    if (focus) return;
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,e);
+    startX = e.clientX;
+    startY = e.clientY;
+    dragged = pointers.size > 1;
+    if (dragged) distance = span();
+    hover = null;
+  };
+  canvas.onpointermove = e => {
+    if (focus) return;
+    const prev = pointers.get(e.pointerId);
+    if (!prev) {
+      hover = pick(e);
+      canvas.style.cursor = hover ? "pointer" : "grab";
+      draw();
+      return;
+    }
+    pointers.set(e.pointerId,e);
+    if (pointers.size === 2) {
+      zoom = T.MathUtils.clamp(zoom * span()/Math.max(1,distance),.7,2.4);
+      distance = span();
+      draw();
+    } else if (dragged || Math.hypot(e.clientX-startX,e.clientY-startY)>5) {
+      dragged = true;
+      yaw += (e.clientX-prev.clientX)*.012;
+      pitch += (e.clientY-prev.clientY)*.012;
+      draw();
+    }
+  };
+  canvas.onclick = e => {
+    if (dragged || focus) return;
+    const hit = pick(e);
+    if (hit) selectTopic(hit.topic);
+  };
+  canvas.onpointerup = canvas.onpointercancel = e => { pointers.delete(e.pointerId); draw(); };
+  canvas.onpointerleave = () => { hover = null; draw(); };
+  new ResizeObserver(sizeMap).observe(canvas);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; draw(); }).observe(canvas);
+  document.addEventListener("visibilitychange",draw);
+  motion.onchange = dark.onchange = draw;
+  sizeMap();
+  return {
+    update(next) {
+      shown = next;
+      zoom = 1;
+      yaw = pitch = 0;
+      hover = null;
+      layout();
+    },
+    focus(t) { hover = null; focus = t; draw(); }
+  };
+}
+
+fetch("site.json").then(response => response.json()).then(start).catch(() => {
+  $("status").textContent = "Couldn’t load the questions. Please reload the page.";
+});
+</script>
+</body>
+</html>
