@@ -19,7 +19,7 @@ WORLDVIEWS = ["christian", "ex_muslim", "atheist", "agnostic", "jewish", "hindu"
 def client():
     import anthropic
     key = dict(l.split("=", 1) for l in open(".env").read().split()).get("ANTHROPIC_API_KEY")  # this project's own key
-    return anthropic.Anthropic(api_key=key)
+    return anthropic.Anthropic(api_key=key, timeout=1200)
 
 
 def mmss(s):
