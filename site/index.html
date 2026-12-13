@@ -10,7 +10,7 @@
 :root {
   color-scheme: dark;
   --paper: #101c30; --ink: #f9f4ea; --muted: #adbbcf; --accent: #ffd395; --line: #8796ad44;
-  --night: #060d1d; --dusk: #112c52; --horizon: #355577; --glass: #172743aa;
+  --night: #040a1b; --dusk: #142d50; --horizon: #a46259; --glass: #172743aa;
   --cream: #fff7e8; --gold: #ffd293; --blue: #c1d0e4; --edge: #c1d9ff36;
   --serif: Georgia, "Times New Roman", serif;
   --gutter: clamp(16px, 4vw, 64px);
@@ -19,7 +19,7 @@
   :root {
     color-scheme: light;
     --paper: #fffaf1; --ink: #15223a; --muted: #535f71; --accent: #904915; --line: #99826555;
-    --night: #0b1b38; --dusk: #234474; --horizon: #bd8571; --glass: #25447599;
+    --night: #0a1732; --dusk: #254372; --horizon: #ec9b6a; --glass: #25447599;
   }
 }
 * { box-sizing: border-box }
@@ -34,13 +34,15 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible 
 svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
 .wrap { width: min(100% - 2 * var(--gutter), 1250px); margin-inline: auto }
 #night {
-  position: relative; isolation: isolate; color: var(--cream);
-  background: radial-gradient(ellipse at 50% 104%, #80bbf239, transparent 63%),
-    linear-gradient(var(--night),var(--dusk) 74%,var(--horizon) 98%);
+  position: relative; isolation: isolate; overflow: clip; color: var(--cream);
+  background: radial-gradient(ellipse at 42% 100%, #ffbc7773, transparent 29%),
+    linear-gradient(var(--night),var(--dusk) 66%,var(--horizon) 93%);
   min-height: 100svh; display: flex; flex-direction: column;
 }
 #night.list { min-height: auto; background: linear-gradient(165deg,var(--night),var(--dusk)); padding-bottom: 22px }
-#backdrop { position: absolute; width: 100%; height: 100%; z-index: -1; pointer-events: none }
+#backdrop,#hills { position: absolute; inset: -32px; width: calc(100% + 64px); height: calc(100% + 64px); z-index: -1; pointer-events: none }
+#hills { top: auto; height: 290px }
+.list #hills { display: none }
 header { display: flex; align-items: center; justify-content: space-between; padding-top: 24px; gap: 10px }
 .brand { display: flex; align-items: center; gap: 11px; font: 21px var(--serif); letter-spacing: -.5px }
 .brand svg { color: var(--gold); width: 29px; height: 40px; stroke-width: 1.4 }
@@ -72,10 +74,11 @@ h1 em { color: var(--gold) }
 #popular button span { display: flex; flex-direction: column; align-self: stretch }
 #popular small { margin-top: auto; padding-top: 6px; display: block; font-size: 12px; color: var(--blue); font-weight: 400 }
 #popular button:first-child { border-color: #edb56b88; background: linear-gradient(110deg,#efac5a29,transparent),var(--glass) }
-#sky { flex: 1; position: relative; min-height: 400px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; transition: transform .52s ease }
+#sky { flex: 1; position: relative; min-height: 400px; touch-action: none; cursor: grab; user-select: none }
 #sky:active { cursor: grabbing }
 #sky canvas,#labels { position: absolute; inset: 0; height: 100%; width: 100% }
-#labels { pointer-events: none }
+#sky canvas { height: calc(100% + 56px); pointer-events: none }
+#labels { pointer-events: none; overflow: hidden }
 #labels span,#hint {
   position: absolute; top: 0; left: 0; width: max-content; max-width: 150px; text-align: center; line-height: 1.2;
   color: #fff8e9; font-size: 15px; font-weight: 550; text-shadow: 0 1px 3px #050d1e,0 0 10px #061327,0 0 20px #071127;
@@ -100,7 +103,12 @@ footer p+p { margin-top: 8px }
 body:has(dialog[open]) { overflow: hidden }
 dialog { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-bottom: 0; padding: 0; border-radius: 26px 26px 0 0; margin: auto auto 0; width: min(640px,100%); max-width: none; max-height: 76dvh; overscroll-behavior: contain }
 dialog[open] { animation: rise .35s ease-out }
-dialog::backdrop { background: #020b1b4f }
+dialog[open].guided { animation: none; transform: translateY(calc((1 - var(--approach,0)) * 100%)) }
+dialog.guided:not([open]) {
+  opacity: 0; transform: translateY(55%);
+  transition: transform .26s ease-in, opacity .2s, display .26s allow-discrete, overlay .26s allow-discrete;
+}
+dialog::backdrop { background: #020b1b21 }
 @keyframes rise { from { transform: translateY(55%); opacity: 0 } }
 .sheetBar { position: sticky; top: 0; background: var(--paper); display: flex; align-items: center; justify-content: space-between; padding: 16px clamp(20px, 5vw, 35px) 8px; gap: 12px }
 .sheetBar .round { border-color: var(--line); background: transparent; width: 40px; height: 40px }
@@ -119,7 +127,8 @@ blockquote a { display: block; margin-top: 6px; font-size: 14px; text-underline-
   .filter { position: absolute; top: 24px; right: max(var(--gutter), (100% - 1250px)/2); }
   .switch { margin-right: 162px }
 }
-body:has(dialog[open]) #night:not(.list) :is(header,.intro,.questions,#guide) { opacity: 0 }
+#night :is(header,.intro,.questions,#guide) { transition: opacity .32s ease .31s }
+body:has(dialog[open]) #night:not(.list) :is(header,.intro,.questions,#guide) { opacity: 0; transition-delay: 0s }
 @media (hover:hover) {
   #popular button:hover,.filter:hover,.round:enabled:hover,#guide button:hover,.switch button[aria-pressed=false]:hover { background-color: #ffffff1c; border-color: var(--gold) }
   #list button:hover { color: var(--accent) }
@@ -163,7 +172,10 @@ body:has(dialog[open]) #night:not(.list) :is(header,.intro,.questions,#guide) { 
   article p { font-size: 17px }
   .sheetBar { padding-top: 10px }
 }
-@media (prefers-reduced-motion:reduce) { dialog[open] { animation: none } #sky { transition: none } }
+@media (prefers-reduced-motion:reduce) {
+  dialog[open],dialog.guided:not([open]) { animation: none; transition: none }
+  #night :is(header,.intro,.questions,#guide) { transition: none }
+}
 </style>
 </head>
 <body>
@@ -174,6 +186,7 @@ body:has(dialog[open]) #night:not(.list) :is(header,.intro,.questions,#guide) { 
 <main>
 <div id="night">
   <canvas id="backdrop" aria-hidden="true"></canvas>
+  <canvas id="hills" aria-hidden="true"></canvas>
   <header class="wrap">
     <div class="brand">
       <svg viewBox="0 0 32 46" aria-hidden="true"><path d="M14 6a3 3 0 1 1 4 0M3 17C4 10 13 11 16 5c3 6 12 5 13 12ZM2 17h28M4 17l3 17 9 6 9-6 3-17M6 34h20M16 40v5M9 17l2 17m12-17-2 17"/><path fill="currentColor" d="M16 21q.2 4 3 5-2.8 1-3 5-.2-4-3-5 2.8-1 3-5Z"/></svg>
@@ -294,7 +307,7 @@ function render() {
     <section><h2>${escape(c.short)}</h2><p>${escape(c.plain || c.description)}</p>
     ${items.map(o => `<button data-id="${escape(o.id)}"><b>#${rank.get(o)}</b>${escape(o.question)}<small>${debates(count(o))}</small><svg aria-hidden="true"><use href="#chevron"/></svg></button>`).join('')}
     </section>`).join('');
-  scene?.arrange();
+  scene?.arrange(true);
 }
 
 function openAnswer(o) {
@@ -326,6 +339,7 @@ function openAnswer(o) {
     ${o.points?.length ? `<ul>${o.points.map(p => '<li>'+escape(p)+'</li>').join('')}</ul>` : ''}
     ${quotes.size ? '<h3>In guests’ words</h3><small>Quotes come from automatic transcripts and may contain errors.</small>' : ''}
     ${[...quotes.values()].map(r => `<blockquote>“${escape(r.q)}”<a href="${link(r)}" target="_blank" rel="noopener">${groups[r.w]} guest · ${time(r.t)} ↗</a></blockquote>`).join('')}`;
+  sheet.classList.toggle('guided',!!scene && !sky.hidden && !motion.matches);
   sheet.showModal();
   sheet.scrollTop = 0;
   if (!sky.hidden) scene?.focus(o);
@@ -360,7 +374,8 @@ function showList(value) {
   sky.hidden = $('#guide').hidden = value;
   $('#skyView').setAttribute('aria-pressed',!value);
   $('#listView').setAttribute('aria-pressed',value);
-  scene?.wake();
+  if (!value) scene?.arrange();
+  else sheet.classList.remove('guided');
 }
 $('#listView').onclick = () => showList(true);
 $('#skyView').onclick = () => showList(false);
@@ -375,13 +390,19 @@ function randomSequence(seed) {
 
 // Paint the distant skyline only when the viewport changes.
 function backdrop() {
-  const canvas = $('#backdrop'), ctx = canvas.getContext('2d');
-  const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(devicePixelRatio,2);
-  canvas.width = w*dpr;
-  canvas.height = h*dpr;
-  ctx.scale(dpr,dpr);
+  function layer(canvas) {
+    const dpr = Math.min(devicePixelRatio,2);
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.clientWidth*dpr;
+    canvas.height = canvas.clientHeight*dpr;
+    ctx.scale(dpr,dpr);
+    return ctx;
+  }
+  let ctx = layer($('#backdrop'));
+  const w = ctx.canvas.clientWidth;
+  let h = ctx.canvas.clientHeight;
   const random = randomSequence(18);
-  for (let i=0; i<w*h/1300; i++) {
+  for (let i=0; i<w*h/880; i++) {
     const x = random()*w, y = random()*h, r = .25+random()**4*1.1;
     ctx.fillStyle = 'rgba(227,240,255,'+(.15 + random()*.62)+')';
     ctx.beginPath();
@@ -394,7 +415,7 @@ function backdrop() {
   }
   if (sky.hidden) return;
   if (w > 760) {
-    const x = w*.82, y = 119;
+    const x = w*.82, y = 151;
     const halo = ctx.createRadialGradient(x,y,4,x,y,90);
     halo.addColorStop(0,'#ffe1a82a');
     halo.addColorStop(1,'#ffe1a800');
@@ -406,13 +427,15 @@ function backdrop() {
     ctx.bezierCurveTo(x-12,y+4,x+6,y+12,x+18,y-3);
     ctx.fill();
   }
-  const floor = h - (w<=620 ? 77 : 35);
-  for (const [layer,color] of ['#294463','#192f4d','#0f213e'].entries()) {
+  ctx = layer($('#hills'));
+  h = ctx.canvas.clientHeight;
+  const floor = h - 32 - (w<=684 ? 77 : 35);
+  for (const [layer,color] of ['#58485e','#303956','#162747'].entries()) {
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.moveTo(0,h);
-    for (let x=0; x<w+20; x+=16) {
-      const ridge = 26*Math.sin(x/118+layer*2)+13*Math.sin(x/54+layer)+random()*9;
+    for (let x=0; x<w+20; x+=6) {
+      const ridge = 21*Math.sin(x/118+layer*2)+11*Math.sin(x/54+layer)+5*Math.sin(x/22)+random()*4;
       ctx.lineTo(x,floor-55+layer*24-ridge);
     }
     ctx.lineTo(w+20,h);
@@ -439,14 +462,14 @@ function backdrop() {
     ctx.lineTo(x+4,y);
     ctx.fill();
   }
-  const town = w*.81;
+  const town = w*.78;
   dome(town,baseline-23,27);
   dome(town-34,baseline-11,14);
   dome(town+34,baseline-11,14);
   minaret(town-51,baseline-65);
   minaret(town+52,baseline-79);
-  dome(w*.11,baseline-13,18);
-  minaret(w*.11+28,baseline-47);
+  dome(w*.15,baseline-13,18);
+  minaret(w*.15+28,baseline-47);
   for (let x=0; x<w; x+=9+random()*10) {
     const y = baseline-random()*18;
     ctx.fillStyle = '#09162c';
@@ -464,129 +487,252 @@ function backdrop() {
 }
 new ResizeObserver(backdrop).observe(night);
 
-// A single paper shade, its seams and the surrounding halo share a sprite.
-function lanternTexture(THREE) {
-  const image = document.createElement('canvas');
-  image.width = image.height = 512;
-  const ctx = image.getContext('2d');
-  ctx.translate(256,256);
-  function glow(x,y,r,colors) {
-    const gradient = ctx.createRadialGradient(x,y,0,x,y,r);
-    for (const [offset,color] of colors) gradient.addColorStop(offset,color);
-    return gradient;
+// The paper and its halo use the same instance transforms and candle intensities.
+function lanternBatch(THREE, world) {
+  const profile = [
+    [0,-.66],[.35,-.66],[.35,-.61],
+    [.402,-.47],[.467,-.1],[.50,.33],[.487,.51],[.45,.60],[.375,.665],[0,.69]
+  ];
+  const shade = new THREE.LatheGeometry(profile.map(([r,y]) => new THREE.Vector2(r,y)),24);
+  const paper = document.createElement('canvas');
+  paper.width = 1024;
+  paper.height = 448;
+  const ctx = paper.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,1024,448);
+  const random = randomSequence(47);
+  for (let i=0; i<12500; i++) {
+    ctx.fillStyle = 'rgba(102,35,20,'+random()*.11+')';
+    ctx.fillRect(random()*1024,random()*448,1+random()*4,1+random()*3);
   }
-  ctx.fillStyle = glow(0,0,256,[[0,'#fff3a8'],[.23,'#ffa02d82'],[.43,'#ff78172f'],[.72,'#ff80140b'],[1,'#ff811400']]);
-  ctx.fillRect(-256,-256,512,512);
-  ctx.fillStyle = '#ffba53';
-  ctx.fillRect(-1,72,2,32);
-  ctx.beginPath();
-  ctx.ellipse(0,105,3,5,0,0,Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle = '#713120';
-  ctx.beginPath();
-  ctx.ellipse(0,-73,43,9,0,0,Math.PI*2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(-42,-73);
-  ctx.bezierCurveTo(-67,-61,-55,48,-41,68);
-  ctx.quadraticCurveTo(0,82,41,68);
-  ctx.bezierCurveTo(55,48,67,-61,42,-73);
-  ctx.quadraticCurveTo(0,-64,-42,-73);
-  ctx.fillStyle = glow(0,25,109,[[0,'#ffffe2'],[.23,'#fffac0'],[.49,'#ffd56a'],[.77,'#ff862d'],[1,'#c03816']]);
-  ctx.fill();
-  ctx.save();
-  ctx.clip();
-  ctx.lineWidth = 1.2;
-  for (let i=-2;i<=2;i++) {
-    ctx.strokeStyle = '#a2301744';
+  // Laid paper, with fine ribs and an eight-pointed border near the crown.
+  for (let y=40; y<428; y+=11) {
+    ctx.fillStyle = '#b84c282f';
+    ctx.fillRect(0,y,1024,1.5);
+  }
+  for (let x=0; x<1024; x+=64) {
+    ctx.fillStyle = '#8a371b3d';
+    ctx.fillRect(x,0,2,448);
+    ctx.fillStyle = '#80231285';
     ctx.beginPath();
-    ctx.moveTo(i*17,-75);
-    ctx.bezierCurveTo(i*24,-55,i*22,45,i*16,70);
+    for (let i=0; i<16; i++) {
+      const r = i%2 ? 6 : 11;
+      ctx.lineTo(x+32+r*Math.cos(i*Math.PI/8),65+r*Math.sin(i*Math.PI/8));
+    }
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x,65);
+    ctx.lineTo(x+32,44);
+    ctx.lineTo(x+64,65);
+    ctx.lineTo(x+32,86);
+    ctx.closePath();
+    ctx.strokeStyle = '#8831129c';
+    ctx.lineWidth = 2;
     ctx.stroke();
   }
-  for (let i=-70;i<70;i+=5) {
-    ctx.strokeStyle = '#ae341024';
-    ctx.beginPath();
-    ctx.moveTo(-59,i);
-    ctx.quadraticCurveTo(0,i+13,59,i);
-    ctx.stroke();
-  }
-  ctx.restore();
-  ctx.beginPath();
-  ctx.ellipse(0,68,41,8,0,0,Math.PI*2);
-  ctx.fillStyle = '#b84614';
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(0,68,36,5,0,0,Math.PI*2);
-  ctx.fillStyle = '#ffef89';
-  ctx.fill();
-  const texture = new THREE.CanvasTexture(image);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  ctx.fillStyle = '#792511ad';
+  for (const y of [40,88,399,405]) ctx.fillRect(0,y,1024,3);
+  const grain = new THREE.CanvasTexture(paper);
+  grain.wrapS = THREE.RepeatWrapping;
+
+  const body = new THREE.InstancedMesh(shade, new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, depthTest:false,
+    uniforms: {paper: {value: grain}},
+    vertexShader: `
+      varying vec3 local, state;
+      varying vec2 surface;
+      varying float edge;
+      void main() {
+        state = instanceColor;
+        local = position;
+        surface = vec2(uv.x, (position.y+.67)/1.36);
+        edge = abs(normalize(mat3(instanceMatrix)*normal).x);
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position,1.);
+      }`,
+    fragmentShader: `
+      uniform sampler2D paper;
+      varying vec3 local, state;
+      varying vec2 surface;
+      varying float edge;
+      void main() {
+        float fire = state.y;
+        float h = surface.y;
+        float fold = texture2D(paper,surface).r;
+        float y = (h-.27)*1.55;
+        float heat = (1.06 - y*y - .46*edge*edge)*fire;
+        vec3 amber = mix(vec3(1.,.35,.085), vec3(1.,.65,.15), state.z);
+        vec3 color = mix(vec3(.85,.205,.055),amber,smoothstep(-.29,.58,heat));
+        color = mix(color,vec3(1.,.935,.49),smoothstep(.3,1.,heat));
+        color += vec3(0.,.12,.44)*smoothstep(.84,1.09,heat);
+        float flame = 1.-smoothstep(.06,.36,length(vec2(1.8*edge,h-.13)));
+        color += vec3(.08,.23,.42)*flame*fire;
+        color *= mix(vec3(fold,fold*fold,fold*fold),vec3(1.),.38*smoothstep(.68,1.1,heat));
+        if (h < .045) {
+          float r = length(local.xz);
+          float wick = smoothstep(.025,.074,r);
+          vec3 opening = mix(vec3(1.,.99,.75)*fire,vec3(1.,.60,.16),smoothstep(.06,.31,r));
+          opening *= .72+.28*wick;
+          color = mix(opening,vec3(.68,.22,.06),smoothstep(.28,.315,r));
+        }
+        gl_FragColor = vec4(color,state.x);
+      }`
+  }),questions.size);
+  body.setColorAt(0, new THREE.Color());
+  body.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  body.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  const halo = new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, depthTest:false, blending:THREE.AdditiveBlending,
+    vertexShader: `
+      varying vec2 p;
+      varying vec3 state;
+      void main() {
+        p = position.xy*2.;
+        state = instanceColor;
+        vec3 center = instanceMatrix[3].xyz;
+        float size = length(instanceMatrix[0].xyz);
+        center.xy += (p*2.55-vec2(0.,.18))*size;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(center,1.);
+      }`,
+    fragmentShader: `
+      varying vec2 p;
+      varying vec3 state;
+      void main() {
+        float d = dot(p,p);
+        float glow = .58*exp(-17.*d) + .195*exp(-5.6*d);
+        gl_FragColor = vec4(1.,.38+.25*state.z,.095,glow*state.x*state.y);
+      }`
+  }),questions.size);
+  halo.instanceMatrix = body.instanceMatrix;
+  halo.instanceColor = body.instanceColor;
+  body.frustumCulled = halo.frustumCulled = false;
+  halo.renderOrder = -1;
+  world.add(halo,body);
+  const pose = new THREE.Object3D(), light = new THREE.Color();
+  return function paint(items) {
+    let n = 0;
+    for (const item of items) {
+      pose.position.set(item.x,-item.screenY,0);
+      pose.rotation.set(item.pitch,item.yaw,item.roll,'ZXY');
+      pose.scale.setScalar(item.size);
+      pose.updateMatrix();
+      body.setMatrixAt(n,pose.matrix);
+      body.setColorAt(n++,light.setRGB(item.opacity,item.flame,item.tint));
+    }
+    halo.count = body.count = n;
+    body.instanceMatrix.needsUpdate = body.instanceColor.needsUpdate = true;
+  };
 }
 
 function createSky(THREE,canvas,context) {
-  const renderer = new THREE.WebGLRenderer({canvas, context, alpha:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+  const renderer = new THREE.WebGLRenderer({canvas,context,alpha:true});
   sky.prepend(canvas);
   const world = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1,1,1,-1,1,10000);
-  const texture = lanternTexture(THREE);
-  const labels = $('#labels'), hint = $('#hint');
+  // Project the curved sky into CSS pixels so paper, labels and hit targets stay together.
+  const camera = new THREE.OrthographicCamera(0,1,0,-1,1,4000);
+  camera.position.z = 2000;
+  const paint = lanternBatch(THREE,world);
+  // A single layer of sparks carried up from the horizon.
+  const seeds = randomSequence(27);
+  const dust = new THREE.BufferGeometry();
+  dust.setAttribute('position',new THREE.BufferAttribute(Float32Array.from({length:3*160},seeds),3));
+  const weather = new THREE.Vector4();
+  const sparks = new THREE.Points(dust,new THREE.ShaderMaterial({
+    uniforms: {weather:{value:weather}},
+    transparent:true, blending:THREE.AdditiveBlending, depthWrite:false,
+    vertexShader: `
+      uniform vec4 weather;
+      varying float intensity;
+      void main() {
+        float time = weather.x;
+        float depth = position.z;
+        float lift = fract(position.y+time*(.032+depth*.075));
+        float gust = sin(time*.66+position.y*31.)*.02;
+        float x = fract(position.x+gust-weather.y*(.05+.13*depth));
+        gl_Position = vec4(x*2.-1.,lift*1.92-1.,.9,1.);
+        gl_PointSize = weather.z*(3.+7.*pow(depth,5.));
+        intensity = weather.w*sin(lift*3.14159)*(.49+.31*sin(time*2.4+position.x*75.));
+      }`,
+    fragmentShader: `
+      varying float intensity;
+      void main() {
+        vec2 p = gl_PointCoord*2.-1.;
+        float d = dot(p,p);
+        gl_FragColor = vec4(1.,.69,.29,intensity*(.9*exp(-d*13.)+.2*exp(-d*4.)));
+      }`
+  }));
+  sparks.frustumCulled = false;
+  sparks.renderOrder = -2;
+  world.add(sparks);
+  const labels = $('#labels'), hint = $('#hint'), stars = $('#backdrop'), hills = $('#hills');
+  const random = randomSequence(58);
   const clusters = categories.map(category => {
     const label = document.createElement('span');
     label.textContent = category.short;
     labels.append(label);
-    const items = category.objections.map(o => {
-      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map:texture,depthWrite:false}));
-      world.add(sprite);
-      return {o,sprite,point:new THREE.Vector3()};
-    });
+    const items = category.objections.map(o => ({
+      o, phase:random()*Math.PI*2, speed:.72+random()*.61, tint:random(),
+      lift:random(), depth:random(), current:{}, highlight:0
+    }));
     return {label,items};
   });
-  let width, height, radius, visible = true, paused = motion.matches;
-  let frame, last = 0, elapsed = 0, idle = 0, hover, focus, focusZoom, saved;
-  let angle = 0, zoom = 1, pan = 0;
+  const items = clusters.flatMap(c => c.items), visibleItems = [];
   const pointers = new Map();
-  const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
-  const step = Math.PI * 2 / clusters.length;
-  const distance = 3000;
+  const step = Math.PI*2/clusters.length;
+  const clamp = (n,min=0,max=1) => Math.max(min,Math.min(max,n));
+  const mix = (a,b,t) => a+(b-a)*t;
+  const smooth = t => t*t*(3-2*t);
+  const wrap = a => Math.atan2(Math.sin(a),Math.cos(a));
+  const byDepth = (a,b) => a.z-b.z;
+  let width, height, radius, pixelRatio, slow = 0;
+  let frame, last, elapsed = 0, idle = 0, visible = true, paused = motion.matches;
+  let angle = 0, zoom = 1, pan = 0, spin = 0, rise = 0, returning;
+  let hover, focus, approach = 0, shift, closeup, transition = 1;
 
-  function arrange() {
+  function resolution(ratio) {
+    pixelRatio = ratio;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(width,height+56,false);
+    slow = 0;
+  }
+
+  function arrange(animate = false) {
+    if (animate) reset();
     if (sky.hidden) return;
-    width = sky.clientWidth;
-    height = sky.clientHeight;
-    renderer.setSize(width,height,false);
-    radius = Math.max(254,width*(width<620 ? .74 : .49));
-    camera.left = -width/2;
-    camera.right = width/2;
-    camera.top = height/2;
-    camera.bottom = -height/2;
-    world.fog = new THREE.Fog(0x283f60,distance-radius*.84,distance+radius*.45);
+    if (width!==sky.clientWidth || height!==sky.clientHeight) {
+      width = sky.clientWidth;
+      height = sky.clientHeight;
+      resolution(Math.min(devicePixelRatio,width<620 ? 1.85 : 1.5));
+      dust.setDrawRange(0,Math.min(160,Math.floor(width*.16)));
+      camera.right = width;
+      camera.bottom = -height-56;
+      camera.updateProjectionMatrix();
+      radius = Math.max(255,width*(width<620 ? .75 : .515));
+      if (focus) frameAnswer();
+    }
     const rank = new Map(ranked.map((o,i) => [o,i]));
     for (const c of clusters) c.items.sort((a,b) => rank.get(a.o)-rank.get(b.o));
     clusters.sort((a,b) => rank.get(a.items[0].o)-rank.get(b.items[0].o));
-    const random = randomSequence(89);
-    const compact = width < 620;
-    const size = Math.min(height/410,compact ? .76 : 1.1);
+    const scatter = randomSequence(89);
+    const compact = width<620;
+    const size = Math.min(height/390,compact ? .79 : 1.12);
     const max = Math.max(3,count(ranked[0]));
+    transition = animate && !paused ? 0 : 1;
     clusters.forEach(({items},i) => {
       const slot = Math.ceil(i/2)*(i%2 ? -1 : 1);
       const base = slot*step;
-      const y = height*(slot%2 ? -.192 : .245) + (i ? (random()-.5)*height*.048 : 0);
+      const y = height*(slot%2 ? .686 : .272) + (i ? (scatter()-.5)*height*.082 : 0);
       const placed = [];
       items.forEach((item,j) => {
         const weight = count(item.o)/max;
-        item.diameter = size*(9+58*weight**1.82);
-        item.phase = random()*Math.PI*2;
-        // Choose the roomiest of several spots around the category's brightest lantern.
+        const diameter = size*(8+58*weight**1.78);
         let dx = 0, dy = 0, best = -Infinity;
-        for (let k=0; j && k<60; k++) {
-          const x = (random()-.5)*radius*step*1.52;
-          const v = (random()-.5)*height*.26;
+        // Leave a pocket of clear sky under the brightest lantern for its label.
+        for (let k=0; j && k<55; k++) {
+          const x = (scatter()-.5)*radius*step*1.78;
+          const v = (scatter()-.5)*height*.325;
           let room = Infinity;
           for (const other of placed) {
-            const gap = Math.hypot(x-other.dx,(v-other.dy)*.72)-(item.diameter+other.diameter)/2;
+            const gap = Math.hypot(x-other.dx,(v-other.dy)*.78)-(diameter+other.diameter)/2;
             room = Math.min(room,gap);
           }
           if (room>best) {
@@ -595,86 +741,164 @@ function createSky(THREE,canvas,context) {
             dy = v;
           }
         }
-        placed.push({dx,dy,diameter:item.diameter});
-        if (!j) placed.push({dx:0,dy:-item.diameter*.98-10,diameter:compact ? 64 : 82});
-        item.theta = base+dx/radius;
-        item.depth = radius*(1-random()*.03);
-        item.y = y+dy;
-        item.light = weight ? .34+.66*Math.sqrt(weight) : .13;
-        item.sprite.position.x = Math.sin(item.theta)*item.depth;
-        item.sprite.position.z = Math.cos(item.theta)*item.depth;
+        placed.push({dx,dy,diameter});
+        if (!j) {
+          for (const x of [-1,0,1]) placed.push({dx:x*(compact ? 34 : 42),dy:diameter*.78+17,diameter:44});
+        }
+        const theta = base+dx/radius;
+        const light = weight ? .48+.52*Math.sqrt(weight) : 0;
+        const from = item.current;
+        item.from = {...from};
+        item.to = {theta, y:y+dy, diameter, light};
+        if (transition===1) Object.assign(from,item.to);
+        else if (!light) {
+          item.to = {...from, y:from.y-74, diameter:from.diameter*.55, light:0};
+        } else if (!from.light) {
+          item.from = {theta, y:height+32, diameter:diameter*.6, light:0};
+        } else {
+          item.from.theta = theta+wrap(from.theta-theta);
+        }
       });
     });
-    reset();
+    wake();
   }
 
   function wake() {
-    if (width && !frame && !sky.hidden && visible && !document.hidden) frame = requestAnimationFrame(draw);
+    if (!frame && width && !sky.hidden && (visible || focus) && !document.hidden) frame = requestAnimationFrame(draw);
   }
   function draw(now) {
     frame = 0;
-    if (sky.hidden || document.hidden || !visible) return;
-    const dt = Math.min(.05,(now-last)/1000);
+    if (sky.hidden || document.hidden || (!visible && !focus)) return;
+    const delta = last ? (now-last)/1000 : 0;
+    const dt = Math.min(.09,delta);
     last = now;
-    if (!paused && !focus) {
+    // Sustained missed frames lower fill cost, without reacting to a single slow frame.
+    if (!paused && pixelRatio>1 && delta>0 && delta<.2) {
+      slow = Math.max(0,slow+(delta>.023 ? 1 : -.5));
+      if (slow>22) resolution(Math.max(1,pixelRatio-.35));
+    }
+    if (!paused) {
       elapsed += dt;
-      if (!pointers.size && !hover && now>idle) angle += dt*.029;
+      if (!pointers.size && !focus && !hover) {
+        const breeze = now>idle && elapsed>3.5 ? .024+.006*Math.sin(elapsed*.34) : 0;
+        spin = mix(spin,breeze,1-Math.exp(-dt*(now>idle ? 1.25 : 4.6)));
+        angle += spin*dt;
+        pan = clamp(pan+rise*dt,-height*.38,height*.38);
+        rise *= Math.exp(-dt*5.5);
+      }
     }
+    if (returning) {
+      returning.t = paused ? 1 : Math.min(1,returning.t+dt/.78);
+      const amount = 1-smooth(returning.t);
+      angle = returning.angle*amount;
+      pan = returning.pan*amount;
+      zoom = mix(1,returning.zoom,amount);
+      if (amount===0) returning = null;
+    }
+    const arranging = transition<1;
+    transition = paused ? 1 : Math.min(1,transition+dt/1.2);
+    approach = paused ? Number(sheet.open) : clamp(approach+(sheet.open ? dt/.67 : -dt/.67));
+    const glide = smooth(approach);
     if (focus) {
-      const ease = motion.matches ? 1 : 1-Math.exp(-dt*9);
-      angle += Math.atan2(Math.sin(focus.theta-angle),Math.cos(focus.theta-angle))*ease;
-      pan += (focus.y-pan)*ease;
-      zoom += (focusZoom-zoom)*ease;
+      sky.style.transform = glide ? 'translateY('+shift*glide+'px)' : '';
+      if (sheet.open) sheet.style.setProperty('--approach',glide);
+      if (!glide && !sheet.open) focus = null;
     }
-    camera.position.set(Math.sin(angle)*distance,pan,Math.cos(angle)*distance);
-    camera.lookAt(0,pan,0);
-    camera.zoom = zoom;
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-    for (const {items,label} of clusters) {
-      for (const item of items) {
-        const {sprite,phase,point} = item;
-        const depth = Math.cos(item.theta-angle);
-        const scale = .3+.7*Math.max(0,depth);
-        const bob = Math.sin(elapsed*.75+phase);
-        sprite.position.y = item.y+bob*4;
-        sprite.material.rotation = .065*Math.sin(elapsed*.5+phase);
-        sprite.material.opacity = item.light*clamp(depth*3,0,1)*(focus && item!==focus ? .12 : 1);
-        sprite.scale.setScalar(item.diameter*4.55*scale*(item===hover ? 1.12 : 1));
-        point.copy(sprite.position).project(camera);
-        item.x = (1+point.x)*width/2;
-        item.screenY = (1-point.y)*height/2;
-        item.r = sprite.scale.x*zoom*.11;
-        sprite.visible = depth>0 && Math.abs(point.x)<1.7 && Math.abs(point.y)<1.8;
+    const drift = Math.sin(angle+.16*Math.sin(elapsed*.18));
+    stars.style.transform = 'translate3d('+(-9*drift)+'px,'+(pan*.023-glide*6)+'px,0)';
+    hills.style.transform = 'translate3d('+(-25*drift)+'px,'+(pan*.06+glide*22)+'px,0)';
+
+    for (const item of items) {
+      const {phase,depth,lift,from,to,current} = item;
+      if (arranging) {
+        const t = smooth(clamp((transition-lift*.2)/.8));
+        current.theta = mix(from.theta,to.theta,t);
+        current.y = mix(from.y,to.y,t)-Math.sin(t*Math.PI)*(12+lift*25);
+        current.diameter = mix(from.diameter,to.diameter,t);
+        current.light = mix(from.light,to.light,t);
       }
-      const main = items[0], top = main.screenY + main.r*1.9 + 6;
-      const show = !focus && main.light>.2 && Math.cos(main.theta-angle)>.31 &&
-        main.x>36 && main.x<width-36 && top>0 && top<height-20;
-      label.hidden = !show;
-      if (show) {
-        const edge = width < 620 ? 60 : 78;
-        label.style.transform = `translate(${clamp(main.x,edge,width-edge)}px,${top}px) translateX(-50%)`;
-      }
+      const {theta,y,diameter,light} = current;
+      const offset = theta-angle;
+      const front = Math.cos(offset);
+      item.opacity = 0;
+      if ((!light || front<.18 || glide===1) && item!==focus) continue;
+      const time = elapsed*item.speed;
+      const gust = elapsed*.61+theta*1.9;
+      const wind = Math.sin(gust)*10 + Math.sin(time*.82+phase)*3.7 + Math.sin(time*.34-phase)*5.3;
+      const bob = Math.sin(time*.71+phase)*4.8 + Math.sin(time*1.23+phase*3)*1.7 + 7*Math.cos(gust*.63);
+      const release = paused ? 1 : clamp((elapsed-lift*(item.o===ranked[0] ? .12 : 1.08))/(1.7+depth*.76));
+      const launch = (1-release)**2.55;
+      const scale = (.74+.26*front)*(1-.16*depth)*zoom;
+      const tilt = Math.cos(gust)*.058+Math.sin(time*1.14+phase)*.077;
+      item.highlight = mix(item.highlight,Number(item===hover),paused ? 1 : 1-Math.exp(-dt*13));
+      item.x = width/2+(Math.sin(offset)*radius*(1-depth*.06)+wind+launch*(32*Math.sin(phase)-wind))*zoom;
+      item.screenY = height/2+(y-height/2+bob+pan)*zoom;
+      item.screenY = mix(item.screenY,height+52+depth*35,launch);
+      item.size = diameter*scale*(1+item.highlight*.17-launch*.4);
+      item.opacity = light*smooth(clamp((front-.18)*2.6))*smooth(clamp((height-item.screenY)/45));
+      item.pitch = -.16-.12*(1-y/height)+Math.sin(time*.86+phase)*.085;
+      item.roll = tilt+.15*launch*Math.sin(phase);
+      item.yaw = phase+time*.135+.24*Math.sin(gust);
+      item.flame = 1+.055*Math.sin(time*6.3+phase)+.037*Math.sin(time*11.7-phase)+.035*Math.sin(gust*2.6);
+      item.z = front-depth*.16+item.highlight+item.size*.007;
     }
+    visibleItems.length = 0;
+    for (const item of items) {
+      if (item===focus || !item.opacity) continue;
+      if (focus) {
+        item.x += glide*((width/2-focus.x)+(item.x-focus.x)*.52);
+        item.screenY += glide*((height/2-focus.screenY)+(item.screenY-focus.screenY)*.52);
+        item.opacity *= (1-glide)**2;
+        item.size *= 1-.65*glide;
+      }
+      const margin = item.size*2;
+      if (item.x < -margin || item.x>width+margin || item.screenY < -margin || item.screenY>height+margin+56) {
+        item.opacity = 0;
+        continue;
+      }
+      visibleItems.push(item);
+    }
+    visibleItems.sort(byDepth);
+    if (focus) {
+      focus.x = mix(focus.x,width/2,glide);
+      focus.screenY = mix(focus.screenY,height/2+Math.sin(elapsed*1.3)*3,glide);
+      focus.pitch -= glide*.12;
+      focus.size = mix(focus.size,closeup,glide);
+      focus.opacity = mix(focus.opacity,1,glide);
+      visibleItems.push(focus);
+    }
+    weather.set(elapsed,angle,pixelRatio,1-glide);
+    sparks.visible = glide<1;
+    paint(visibleItems);
     renderer.render(world,camera);
-    const moving = focus
-      ? Math.abs(pan-focus.y)>.1 || Math.abs(Math.sin(focus.theta-angle))>.001 || Math.abs(zoom-focusZoom)>.002
-      : !paused;
-    if (moving) wake();
+    for (const {items,label} of clusters) {
+      const main = items[0], top = main.screenY + main.size*.79 + 6;
+      const opacity = main.opacity && clamp((main.opacity-.15)*2.3)*clamp(1-glide*4)*
+        clamp((Math.min(main.x,width-main.x)-28)/26)*clamp((height-top-16)/18)*
+        clamp((transition-.48)*2)*clamp((top-18)/30)*smooth(clamp((elapsed-1.35)/.64));
+      const hidden = !opacity;
+      if (label.hidden!==hidden) label.hidden = hidden;
+      if (opacity) {
+        const edge = width < 620 ? 59 : 78;
+        label.style.opacity = opacity;
+        label.style.transform = 'translate3d('+clamp(main.x,edge,width-edge)+'px,'+top+'px,0) translateX(-50%)';
+      }
+    }
+    if (!paused) wake();
   }
 
   function pick(e) {
     const rect = sky.getBoundingClientRect();
     let best, nearest = Infinity;
     for (const {label,items} of clusters) {
-      if (label.hidden) continue;
+      if (label.hidden || !count(items[0].o)) continue;
       const box = label.getBoundingClientRect();
       if (e.clientX>=box.left && e.clientX<=box.right && e.clientY>=box.top && e.clientY<=box.bottom) return items[0];
     }
-    for (const {items} of clusters) for (const item of items) {
-      if (!item.sprite.visible || !count(item.o)) continue;
+    for (const item of visibleItems) {
+      if (item.opacity<.15 || !count(item.o)) continue;
       const d = Math.hypot(e.clientX-rect.left-item.x,(e.clientY-rect.top-item.screenY)*.8);
-      if (d<Math.max(16,item.r*1.2) && d<nearest) {
+      if (d<Math.max(16,item.size*.62) && d<nearest) {
         nearest = d;
         best = item;
       }
@@ -688,24 +912,29 @@ function createSky(THREE,canvas,context) {
     sky.style.cursor = item ? 'pointer' : '';
     if (item) {
       hint.innerHTML = escape(item.o.question)+'<small>'+debates(count(item.o))+'</small>';
+      const gap = item.size*.86+10;
       hint.style.left = clamp(item.x-hint.offsetWidth/2,8,width-hint.offsetWidth-8)+'px';
-      hint.style.top = (item.screenY>hint.offsetHeight+item.r*1.5+10 ? item.screenY-hint.offsetHeight-item.r*1.5-10 : item.screenY+item.r*1.5+10)+'px';
+      hint.style.top = (item.screenY>hint.offsetHeight+gap ? item.screenY-hint.offsetHeight-gap : item.screenY+gap)+'px';
     }
     wake();
   }
   function interact() {
     idle = performance.now()+7000;
+    returning = null;
+    spin = rise = 0;
     preview(null);
     wake();
   }
   function reset() {
-    zoom = 1;
-    angle = pan = 0;
     interact();
+    returning = {angle:wrap(angle),zoom,pan,t:sky.hidden ? 1 : 0};
   }
-  function magnify(factor) {
-    zoom = clamp(zoom*factor,.78,3);
-    pan = clamp(pan,-height*.38,height*.38);
+  function magnify(factor,x=0,y=0) {
+    const next = clamp(zoom*factor,.78,3);
+    const delta = 1/zoom-1/next;
+    angle += x*delta/radius;
+    pan = clamp(pan-y*delta,-height*.38,height*.38);
+    zoom = next;
     interact();
   }
   let anchor, dragged;
@@ -714,7 +943,7 @@ function createSky(THREE,canvas,context) {
     return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
   }
   sky.onpointerdown = e => {
-    if (e.button!==0) return;
+    if (e.button!==0 || focus) return;
     sky.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,e);
     anchor = e;
@@ -724,68 +953,99 @@ function createSky(THREE,canvas,context) {
   sky.onpointermove = e => {
     const old = pointers.get(e.pointerId);
     if (!old) {
-      if (e.pointerType==='mouse') preview(pick(e));
+      if (e.pointerType==='mouse' && !focus && !pointers.size) preview(pick(e));
       return;
     }
     const previousGap = pointers.size===2 && gap();
     pointers.set(e.pointerId,e);
-    if (previousGap) return magnify(gap()/previousGap);
+    if (previousGap) {
+      const [a,b] = pointers.values(), rect = sky.getBoundingClientRect();
+      return magnify(gap()/previousGap,(a.clientX+b.clientX-width)/2,(a.clientY+b.clientY-height)/2-rect.top);
+    }
     if (Math.hypot(e.clientX-anchor.clientX,e.clientY-anchor.clientY)>6) dragged = true;
     if (dragged) {
-      angle -= (e.clientX-old.clientX)/(radius*zoom);
-      pan = clamp(pan+(e.clientY-old.clientY)/zoom,-height*.38,height*.38);
-      interact();
+      const dt = Math.max(.008,(e.timeStamp-old.timeStamp)/1000);
+      const dx = (old.clientX-e.clientX)/(radius*zoom), dy = (e.clientY-old.clientY)/zoom;
+      angle += dx;
+      pan = clamp(pan+dy,-height*.38,height*.38);
+      spin = mix(spin,clamp(dx/dt,-2.8,2.8),.38);
+      rise = mix(rise,clamp(dy/dt,-420,420),.38);
+      wake();
     }
   };
   sky.onpointerleave = () => preview(null);
-  sky.onpointercancel = e => pointers.delete(e.pointerId);
-  sky.onpointerup = e => pointers.delete(e.pointerId);
+  sky.onpointercancel = e => {
+    pointers.delete(e.pointerId);
+    dragged = true;
+    interact();
+  };
+  sky.onpointerup = e => {
+    const old = pointers.get(e.pointerId);
+    pointers.delete(e.pointerId);
+    if (old && (paused || e.timeStamp-old.timeStamp>80)) spin = rise = 0;
+    idle = performance.now()+7000;
+  };
   sky.onclick = e => {
-    if (dragged) return;
+    if (dragged || focus) return;
     const item = pick(e);
     if (item) openAnswer(item.o);
   };
   sky.addEventListener('wheel',e => {
     if (!e.ctrlKey) return;
     e.preventDefault();
-    magnify(Math.exp(-e.deltaY*.01));
+    magnify(Math.exp(-e.deltaY*.01),e.clientX-width/2,e.clientY-sky.getBoundingClientRect().top-height/2);
   },{passive:false});
   $('#in').onclick = () => magnify(1.25);
   $('#out').onclick = () => magnify(.8);
   $('#reset').onclick = reset;
   function setPaused(value) {
     paused = value;
+    if (paused) {
+      elapsed = Math.max(3.5,elapsed);
+      spin = rise = 0;
+    }
     const button = $('#pause');
+    button.disabled = motion.matches;
     button.setAttribute('aria-pressed',value);
     button.title = value ? 'Resume motion' : 'Pause motion';
     button.setAttribute('aria-label',button.title);
     button.querySelector('svg').innerHTML = value ? '<path d="M6 4v16l14-8Z"/>' : '<path d="M8 5v14M16 5v14" stroke-width="3"/>';
     wake();
   }
+  function frameAnswer() {
+    const air = innerHeight-sheet.offsetHeight;
+    closeup = Math.min(125,air*.47);
+    shift = air/2-(night.getBoundingClientRect().top+sky.offsetTop+height/2);
+  }
   $('#pause').onclick = () => setPaused(!paused);
   setPaused(paused);
-  new ResizeObserver(arrange).observe(sky);
+  new ResizeObserver(() => {
+    if (!sky.hidden && (width!==sky.clientWidth || height!==sky.clientHeight)) arrange();
+  }).observe(sky);
+  new ResizeObserver(() => {
+    if (focus && sheet.open) {
+      frameAnswer();
+      wake();
+    }
+  }).observe(sheet);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     wake();
   }).observe(sky);
-  document.addEventListener('visibilitychange',wake);
+  document.addEventListener('visibilitychange',() => {
+    last = 0;
+    wake();
+  });
   arrange();
   return {
-    arrange, wake, setPaused,
+    arrange, setPaused,
     focus(o) {
-      saved = {angle,zoom,pan};
-      focus = clusters.flatMap(c => c.items).find(item => item.o===o);
-      focusZoom = clamp((innerHeight-sheet.offsetHeight)*.39/focus.diameter,1.1,6);
-      const center = sky.getBoundingClientRect().top + height/2;
-      sky.style.transform = 'translateY('+((innerHeight-sheet.offsetHeight)/2-center)+'px)';
+      focus = items.find(item => item.o===o);
+      frameAnswer();
       interact();
     },
     restore() {
-      if (!focus) return;
-      ({angle,zoom,pan} = saved);
-      focus = null;
-      sky.style.transform = '';
+      sheet.style.removeProperty('--approach');
       interact();
     }
   };
@@ -803,7 +1063,7 @@ async function start() {
     scene = null;
   }
   const canvas = document.createElement('canvas');
-  const context = canvas.getContext('webgl2',{alpha:true,antialias:false});
+  const context = canvas.getContext('webgl2',{alpha:true,antialias:true});
   if (!context) return fallback();
   canvas.addEventListener('webglcontextlost',fallback);
   try {
