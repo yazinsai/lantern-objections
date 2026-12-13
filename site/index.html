@@ -31,10 +31,10 @@ h2 { font-size: 15px; margin: 0 0 2px; }
 .tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
 .tile b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
 .tile span { color: var(--text-secondary); font-size: 12px; }
-.filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; position: sticky; top: 0; z-index: 2;
+.filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; position: sticky; top: 0; z-index: 2;
   background: var(--surface-0); padding: 6px 0; }
 .chip { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); border-radius: 999px;
-  padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; flex: none; }
 .chip[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
 .chip small { color: inherit; opacity: .65; margin-left: 3px; }
 .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
