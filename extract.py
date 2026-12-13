@@ -5,6 +5,7 @@ uv run --with anthropic python extract.py <step>   (key in .env)
   collect    batch results -> data/extract/<id>.json
   taxonomy   all objections -> data/taxonomy.json (categories + canonical objections)
   assign     each objection -> canonical id -> data/assign.json
+  answers    how the host answers each canonical objection, in plain words -> data/answers.json
   build      site/site.json for the dashboard
 """
 import json, os, sys, time
@@ -211,10 +212,116 @@ def assign(chunk=150):
     print("assigned", len(done), "missing", len(missing))
 
 
+ANSWER_SYSTEM = """You summarise how Muhammed Ali ("The Muslim Lantern"), a Muslim apologist, answers one recurring \
+objection in his debates. You get the objection and excerpts from several debates where a guest raised it, each \
+starting just before the objection and running a few minutes. Transcripts come from speech recognition: expect \
+misheard words and Arabic terms, and speaker labels that are sometimes wrong.
+
+Write for someone with no background in religion or philosophy, reading on a phone:
+- question: the objection as the plain question a curious person would ask, at most 12 words.
+- answer: his answer in one or two short sentences, at most 40 words, in plain everyday English (no jargon; explain \
+any Arabic term in a few words). State it as his answer, in his voice of reasoning, not as your own verdict.
+- points: 2 to 4 short supporting points he actually makes, at most 18 words each.
+- best: the number of the excerpt where he answers it most clearly and completely.
+- answered: "clear" if the excerpts show a consistent answer, "partial" if they only show part of one, "none" if \
+he does not really answer it in these excerpts (then keep answer to what he does say, and say so).
+Only use what is in the excerpts. Do not add arguments he does not make."""
+
+ANSWER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "question": {"type": "string"}, "answer": {"type": "string"},
+        "points": {"type": "array", "items": {"type": "string"}},
+        "best": {"type": "integer"}, "answered": {"type": "string", "enum": ["clear", "partial", "none"]}},
+    "required": ["question", "answer", "points", "best", "answered"], "additionalProperties": False,
+}
+
+
+def excerpt(vid, t, host, before=10, after=240, max_words=800):
+    segs = json.load(open(D / "transcripts" / f"{vid}.json"))["segments"]
+    lines, words = [], 0
+    for s in segs:
+        if t - before <= s["start"] <= t + after:
+            lines.append(f"[{mmss(s['start'])}] {'HOST' if s['speaker'] == host else 'GUEST'}: {s['text']}")
+            words += len(s["text"].split())
+            if words > max_words:
+                break
+    return "\n".join(lines)
+
+
+def answer_occurrences(per=12):
+    """Per canonical objection: up to `per` occurrences, one per debate, most-viewed debates first."""
+    meta = {m["id"]: m for m in json.load(open(D / "meta.json"))}
+    asg = json.load(open(D / "assign.json"))
+    by = {}
+    for r in all_objections():
+        if r["key"] in asg:
+            by.setdefault(asg[r["key"]], {}).setdefault(r["video"], r)  # first occurrence per debate
+    return {c: sorted(v.values(), key=lambda r: -(meta[r["video"]]["views"] or 0))[:per] for c, v in by.items()}
+
+
+def answers():
+    """One batch request per canonical objection -> data/answers.json. Re-run to resume."""
+    from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+    from anthropic.types.messages.batch_create_params import Request
+    tax = json.load(open(D / "taxonomy.json"))
+    objs = {o["id"]: o for c in tax["categories"] for o in c["objections"]}
+    path = D / "answers.json"
+    done = json.load(open(path)) if path.exists() else {}
+    occ = answer_occurrences()
+    host = {p.stem: json.load(open(p))["host_speaker"] for p in (D / "extract").glob("*.json")}
+    reqs = []
+    for cid, rows in occ.items():
+        if cid in done:
+            continue
+        o = objs[cid]
+        parts = [f"Excerpt {i + 1} (guest's objection: {r['summary']})\n{excerpt(r['video'], r['t'], host[r['video']])}"
+                 for i, r in enumerate(rows)]
+        user = f"Objection: {o['name']}\n{o['description']}\n\n" + "\n\n".join(parts)
+        reqs.append(Request(custom_id=cid, params=MessageCreateParamsNonStreaming(
+            model=MODEL, max_tokens=8000,
+            system=[{"type": "text", "text": ANSWER_SYSTEM, "cache_control": {"type": "ephemeral"}}],
+            messages=[{"role": "user", "content": user}],
+            output_config={"effort": "medium", "format": {"type": "json_schema", "schema": ANSWER_SCHEMA}})))
+    c = client()
+    if reqs:
+        b = c.messages.batches.create(requests=reqs)
+        print(b.id, len(reqs), "requests", flush=True)
+        while (b := c.messages.batches.retrieve(b.id)).processing_status != "ended":
+            print(b.request_counts, flush=True)
+            time.sleep(60)
+        for r in c.messages.batches.results(b.id):
+            if r.result.type != "succeeded" or r.result.message.stop_reason != "end_turn":
+                print("FAILED", r.custom_id, r.result.type)
+                continue
+            a = json.loads(next(x.text for x in r.result.message.content if x.type == "text"))
+            row = occ[r.custom_id][max(0, min(a.pop("best") - 1, len(occ[r.custom_id]) - 1))]
+            done[r.custom_id] = {**a, "clip": {"v": row["video"], "t": row["t"]}}
+        json.dump(done, open(path, "w"), ensure_ascii=False, indent=1)
+    if "_categories" not in done:
+        menu = "\n".join(f"{x['id']}: {x['name']} - {x['description']}" for x in tax["categories"])
+        schema = {"type": "object", "properties": {"items": {"type": "array", "items": {"type": "object", "properties": {
+            "id": {"type": "string"}, "short": {"type": "string"}, "plain": {"type": "string"}},
+            "required": ["id", "short", "plain"], "additionalProperties": False}}},
+            "required": ["items"], "additionalProperties": False}
+        got = ask_json("You rename categories of objections to Islam for a general audience on a phone screen.",
+                       f"{menu}\n\nFor each category give short: a 1-3 word plain label (e.g. 'God exists?', "
+                       "'Jesus', 'Women'), and plain: one plain-English sentence, at most 15 words, saying what "
+                       "people question.", schema, max_tokens=4000, effort="low")
+        done["_categories"] = {x["id"]: {"short": x["short"], "plain": x["plain"]} for x in got["items"]}
+        json.dump(done, open(path, "w"), ensure_ascii=False, indent=1)
+    print(len(done) - 1, "objections answered of", len(occ))
+
+
 def build():
     meta = {m["id"]: m for m in json.load(open(D / "meta.json"))}
     tax = json.load(open(D / "taxonomy.json"))
     asg = json.load(open(D / "assign.json"))
+    ans = json.load(open(D / "answers.json"))
+    for c in tax["categories"]:
+        c.update(ans["_categories"][c["id"]])
+        for o in c["objections"]:
+            o.update(ans.get(o["id"], {}))
     videos, objs = [], []
     for p in sorted((D / "extract").glob("*.json")):
         x, m = json.load(open(p)), meta[p.stem]
@@ -232,4 +339,5 @@ def build():
 
 
 if __name__ == "__main__":
-    {"submit": submit, "collect": collect, "taxonomy": taxonomy, "assign": assign, "build": build}[sys.argv[1]]()
+    {"submit": submit, "collect": collect, "taxonomy": taxonomy, "assign": assign, "answers": answers,
+     "build": build}[sys.argv[1]]()
