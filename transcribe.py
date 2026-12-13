@@ -2,9 +2,11 @@
 
 Pipeline "qwen": Qwen3-ASR-1.7B (+ Qwen3-ForcedAligner-0.6B word times) and
 NVIDIA Nemotron-3-Diarization, run in parallel on two GPUs, merged by word overlap.
-Writes transcripts/qwen/<id>.json to the volume and samples/<id>.json locally.
+Writes transcripts/qwen/<id>.json to the volume.
 
-modal run transcribe.py --ids ePlSGoCPYys,BOGaC6QHXDs
+modal run transcribe.py::asr      # these two run as separate processes, side by side
+modal run transcribe.py::diar
+modal run transcribe.py::combine_all   # once both are done; --ids a,b limits any stage
 """
 import json, os, re, subprocess, time
 import modal
@@ -30,54 +32,81 @@ diar_image = (
 
 
 def to_wav(video_id: str) -> str:
+    vol.reload()  # files may have landed after this container started
     src = next(f"/audio/{f}" for f in os.listdir("/audio") if f.startswith(video_id + "."))
     out = f"/tmp/{video_id}.wav"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-ac", "1", "-ar", "16000", out], check=True)
     return out
 
 
-@app.function(image=asr_image, gpu=GPU, volumes=mounts, timeout=60 * 60,
-              secrets=[modal.Secret.from_name("huggingface")])
-def asr(video_id: str) -> dict:
-    import torch
-    from qwen_asr import Qwen3ASRModel
-    wav = to_wav(video_id)
-    t0 = time.time()
-    model = Qwen3ASRModel.from_pretrained(
-        "Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="cuda:0",
-        max_inference_batch_size=8, max_new_tokens=1024,
-        forced_aligner="Qwen/Qwen3-ForcedAligner-0.6B",
-        forced_aligner_kwargs=dict(dtype=torch.bfloat16, device_map="cuda:0"))
-    t1 = time.time()
-    r = model.transcribe(audio=wav, language=None, return_time_stamps=True)[0]
-    t2 = time.time()
-    hf.commit()
-    words = [(w.text, float(w.start_time), float(w.end_time)) for w in r.time_stamps]
-    return {"language": r.language, "text": r.text, "words": words,
-            "load_s": round(t1 - t0), "run_s": round(t2 - t1)}
+def saved(stage, vid):
+    return os.path.exists(f"/audio/{stage}/{vid}.json")
 
 
-@app.function(image=diar_image, gpu=GPU, volumes=mounts, timeout=60 * 60,
-              secrets=[modal.Secret.from_name("huggingface")])
-def diarize(video_id: str) -> dict:
-    from nemo.collections.asr.models import SortformerEncLabelModel
-    wav = to_wav(video_id)
-    t0 = time.time()
-    m = SortformerEncLabelModel.from_pretrained("nvidia/Nemotron-3-Diarization")
-    m.eval()
-    # Model card's long-audio (30.4 s latency) streaming config, in 80 ms frames.
-    sm = m.sortformer_modules
-    sm.spkcache_len, sm.fifo_len, sm.chunk_len, sm.chunk_right_context, sm.spkcache_update_period = 264, 40, 340, 40, 300
-    m._check_streaming_parameters()
-    t1 = time.time()
-    segs = m.diarize(audio=[wav], batch_size=1)[0]
-    t2 = time.time()
-    hf.commit()
-    out = []
-    for s in segs:  # "begin end speaker_N" strings
-        b, e, spk = s.replace(",", " ").split() if isinstance(s, str) else s
-        out.append((float(b), float(e), str(spk)))
-    return {"segments": out, "load_s": round(t1 - t0), "run_s": round(t2 - t1)}
+def save(stage, vid, doc):
+    os.makedirs(f"/audio/{stage}", exist_ok=True)
+    with open(f"/audio/{stage}/{vid}.json", "w") as f:
+        json.dump(doc, f, ensure_ascii=False)
+    vol.commit()
+
+
+@app.cls(image=asr_image, gpu="H100", volumes=mounts, timeout=60 * 60, max_containers=10,
+         secrets=[modal.Secret.from_name("huggingface")])
+class ASR:
+    @modal.enter()
+    def load(self):
+        import torch
+        from qwen_asr import Qwen3ASRModel
+        self.model = Qwen3ASRModel.from_pretrained(
+            "Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="cuda:0",
+            max_inference_batch_size=32, max_new_tokens=1024,
+            forced_aligner="Qwen/Qwen3-ForcedAligner-0.6B",
+            forced_aligner_kwargs=dict(dtype=torch.bfloat16, device_map="cuda:0"))
+        hf.commit()
+
+    @modal.method()
+    def run(self, ids: list[str]) -> str:
+        """Several videos per call: one video alone leaves most of an H100 idle."""
+        ids = [v for v in ids if not saved("asr", v)]
+        if ids:
+            wavs = [to_wav(v) for v in ids]
+            t = time.time()
+            rs = self.model.transcribe(audio=wavs, language=None, return_time_stamps=True)
+            for v, r in zip(ids, rs):
+                words = [(w.text, float(w.start_time), float(w.end_time)) for w in r.time_stamps]
+                save("asr", v, {"language": r.language, "text": r.text, "words": words,
+                                "run_s": round(time.time() - t), "batch": len(ids)})
+        return ",".join(ids)
+
+
+@app.cls(image=diar_image, gpu=GPU, volumes=mounts, timeout=60 * 60, max_containers=4,
+         secrets=[modal.Secret.from_name("huggingface")])
+class Diar:
+    @modal.enter()
+    def load(self):
+        from nemo.collections.asr.models import SortformerEncLabelModel
+        m = SortformerEncLabelModel.from_pretrained("nvidia/Nemotron-3-Diarization")
+        m.eval()
+        # Model card's long-audio (30.4 s latency) streaming config, in 80 ms frames.
+        sm = m.sortformer_modules
+        sm.spkcache_len, sm.fifo_len, sm.chunk_len, sm.chunk_right_context, sm.spkcache_update_period = 264, 40, 340, 40, 300
+        m._check_streaming_parameters()
+        self.m = m
+        hf.commit()
+
+    @modal.method()
+    def run(self, video_id: str) -> str:
+        if saved("diar", video_id):
+            return video_id
+        wav = to_wav(video_id)
+        t = time.time()
+        segs = self.m.diarize(audio=[wav], batch_size=1)[0]
+        out = []
+        for s in segs:  # "begin end speaker_N" strings
+            b, e, spk = s.replace(",", " ").split() if isinstance(s, str) else s
+            out.append((float(b), float(e), str(spk)))
+        save("diar", video_id, {"segments": out, "run_s": round(time.time() - t)})
+        return video_id
 
 
 def punctuate(words, text):
@@ -129,29 +158,59 @@ def merge(words, text, turns, gap=1.5):
     return segs
 
 
-@app.function(image=modal.Image.debian_slim(), secrets=[modal.Secret.from_name("huggingface")])
-def env_keys() -> list:
-    return sorted(k for k in os.environ if "HF" in k or "HUGGING" in k)
+@app.function(image=modal.Image.debian_slim(python_version="3.12"), volumes=mounts, timeout=600)
+def combine(vid: str) -> dict:
+    """Merge saved ASR + diarization outputs into transcripts/qwen/<id>.json."""
+    vol.reload()
+    out = f"/audio/transcripts/qwen/{vid}.json"
+    if os.path.exists(out):
+        return {"id": vid, "skipped": True}
+    a, d = (json.load(open(f"/audio/{st}/{vid}.json")) for st in ("asr", "diar"))
+    segs = merge(a["words"], a["text"], d["segments"])
+    dur = max((w[2] for w in a["words"]), default=0)
+    doc = {"id": vid, "pipeline": "qwen3-asr-1.7b+nemotron-3-diarization", "gpu": GPU,
+           "language": a["language"], "audio_s": round(dur),
+           "asr": {"run_s": a["run_s"]}, "diar": {"run_s": d["run_s"]},
+           "segments": segs, "text": a["text"], "words": a["words"], "turns": d["segments"]}
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w") as f:
+        json.dump(doc, f, ensure_ascii=False)
+    vol.commit()
+    return {"id": vid, "audio_s": doc["audio_s"], "segments": len(segs)}
+
+
+def pending(ids):
+    names = {e.path.split("/")[-1] for e in vol.listdir("/")}
+    done = {e.path.split("/")[-1].split(".")[0] for e in vol.listdir("/transcripts/qwen")} if "transcripts" in names else set()
+    audio = sorted({n.split(".")[0] for n in names if n.endswith((".webm", ".m4a", ".opus", ".mp4"))})
+    return ids.split(",") if ids else [v for v in audio if v not in done]
+
+
+def run_stage(name, fn, todo):
+    ok = 0
+    for r in fn.map(todo, return_exceptions=True, wrap_returned_exceptions=False, order_outputs=False):
+        if isinstance(r, str):
+            ok += 1
+            if ok % 10 == 0:
+                print(f"{name} {ok}/{len(todo)}", flush=True)
+        else:
+            print(name, "ERROR", repr(r)[:300], flush=True)
+    print(f"{name} done {ok}/{len(todo)}", flush=True)
 
 
 @app.local_entrypoint()
-def main(ids: str = "ePlSGoCPYys", keys: bool = False):
-    if keys:
-        print(env_keys.remote())
-        return
-    os.makedirs("samples", exist_ok=True)
-    for vid in ids.split(","):
-        a, d = asr.spawn(vid), diarize.spawn(vid)
-        a, d = a.get(), d.get()
-        segs = merge(a["words"], a["text"], d["segments"])
-        dur = max((w[2] for w in a["words"]), default=0)
-        doc = {"id": vid, "pipeline": "qwen3-asr-1.7b+nemotron-3-diarization", "gpu": GPU,
-               "language": a["language"], "audio_s": round(dur),
-               "asr": {k: a[k] for k in ("load_s", "run_s")}, "diar": {k: d[k] for k in ("load_s", "run_s")},
-               "segments": segs, "text": a["text"], "words": a["words"], "turns": d["segments"]}
-        local = f"samples/{vid}.json"
-        with open(local, "w") as f:
-            json.dump(doc, f, ensure_ascii=False, indent=1)
-        with vol.batch_upload(force=True) as b:
-            b.put_file(local, f"/transcripts/qwen/{vid}.json")
-        print(vid, json.dumps({k: doc[k] for k in ("language", "audio_s", "asr", "diar")}), len(segs), "segments")
+def asr(ids: str = "", batch: int = 6):
+    todo = pending(ids)
+    run_stage("asr", ASR().run, [todo[i:i + batch] for i in range(0, len(todo), batch)])
+
+
+@app.local_entrypoint()
+def diar(ids: str = ""):
+    run_stage("diar", Diar().run, pending(ids))
+
+
+@app.local_entrypoint()
+def combine_all(ids: str = ""):
+    todo = pending(ids)
+    ok = sum(1 for r in combine.map(todo, return_exceptions=True, wrap_returned_exceptions=False) if isinstance(r, dict))
+    print(f"{ok}/{len(todo)} transcripts")

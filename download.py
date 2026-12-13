@@ -1,6 +1,7 @@
 """Download Muslim Lantern audio on Modal through an Evomi residential proxy.
 
 modal run download.py --limit 5          # pilot
+modal run download.py --limit 0          # whole channel
 """
 import json, os, random, string, subprocess, time
 import modal
@@ -30,18 +31,21 @@ def egress() -> str:
 
 
 @app.function(image=image, secrets=[modal.Secret.from_name("evomi-proxy")],
-              volumes={"/audio": vol}, timeout=60 * 30, retries=0, max_containers=4)
+              volumes={"/audio": vol}, timeout=60 * 30, retries=0, max_containers=8)
 def fetch(video_id: str) -> dict:
-    out = f"/audio/{video_id}.webm"
-    if os.path.exists(out):
-        return {"id": video_id, "ok": True, "skipped": True, "bytes": os.path.getsize(out)}
-    session = "".join(random.choices(string.ascii_lowercase + string.digits, k=10))
+    have = [f for f in os.listdir("/audio") if f.startswith(video_id + ".")]
+    if have:
+        return {"id": video_id, "ok": True, "skipped": True, "bytes": os.path.getsize(f"/audio/{have[0]}")}
     t = time.time()
-    r = subprocess.run(
-        ["yt-dlp", "--proxy", proxy_url(session), "-f", "bestaudio[abr<=80][ext=webm]/bestaudio[abr<=80]/bestaudio",
-         "--no-playlist", "--retries", "3", "-o", f"/tmp/{video_id}.%(ext)s",
-         f"https://www.youtube.com/watch?v={video_id}"],
-        capture_output=True, text=True)
+    for attempt in range(4):  # bot checks and proxy drops are per-IP: retry on a fresh session
+        session = "".join(random.choices(string.ascii_lowercase + string.digits, k=10))
+        r = subprocess.run(
+            ["yt-dlp", "--proxy", proxy_url(session), "-f", "bestaudio[abr<=80][ext=webm]/bestaudio[abr<=80]/bestaudio",
+             "--no-playlist", "--retries", "3", "-o", f"/tmp/{video_id}.%(ext)s",
+             f"https://www.youtube.com/watch?v={video_id}"],
+            capture_output=True, text=True)
+        if not r.returncode:
+            break
     files = [f for f in os.listdir("/tmp") if f.startswith(video_id + ".") and not f.endswith(".part")]
     if r.returncode or not files:
         return {"id": video_id, "ok": False, "err": (r.stderr or r.stdout)[-800:]}
@@ -60,8 +64,8 @@ def main(limit: int = 5, probe: bool = False):
     ids = subprocess.run(["yt-dlp", "--flat-playlist", "--print", "%(id)s|%(duration)s", CHANNEL],
                          capture_output=True, text=True).stdout.split()
     ids = [i.split("|")[0] for i in ids if i.split("|")[1] not in ("NA", "None") and float(i.split("|")[1]) >= 600]
-    picked = ids[:limit]
-    results = list(fetch.map(picked, return_exceptions=True))
+    picked = ids[:limit] if limit else ids
+    results = list(fetch.map(picked, return_exceptions=True, wrap_returned_exceptions=False))
     ok = [r for r in results if isinstance(r, dict) and r.get("ok")]
-    print(json.dumps(results, indent=1, default=str))
+    print(json.dumps([r for r in results if r not in ok], indent=1, default=str))
     print(f"{len(ok)}/{len(picked)} ok, {sum(r['bytes'] for r in ok)/1e6:.1f} MB")
