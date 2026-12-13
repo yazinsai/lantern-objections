@@ -71,7 +71,7 @@ class ASR:
         if ids:
             wavs = [to_wav(v) for v in ids]
             t = time.time()
-            rs = self.model.transcribe(audio=wavs, language=None, return_time_stamps=True)
+            rs = self.model.transcribe(audio=wavs, language="English", return_time_stamps=True)
             for v, r in zip(ids, rs):
                 words = [(w.text, float(w.start_time), float(w.end_time)) for w in r.time_stamps]
                 save("asr", v, {"language": r.language, "text": r.text, "words": words,
@@ -181,7 +181,10 @@ def combine(vid: str) -> dict:
 
 def pending(ids):
     names = {e.path.split("/")[-1] for e in vol.listdir("/")}
-    done = {e.path.split("/")[-1].split(".")[0] for e in vol.listdir("/transcripts/qwen")} if "transcripts" in names else set()
+    try:
+        done = {e.path.split("/")[-1].split(".")[0] for e in vol.listdir("/transcripts/qwen")}
+    except modal.exception.NotFoundError:
+        done = set()
     audio = sorted({n.split(".")[0] for n in names if n.endswith((".webm", ".m4a", ".opus", ".mp4"))})
     return ids.split(",") if ids else [v for v in audio if v not in done]
 
