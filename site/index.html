@@ -83,6 +83,10 @@ h1 em { color: var(--gold) }
   position: absolute; top: 0; left: 0; width: max-content; max-width: 150px; text-align: center; line-height: 1.2;
   color: #fff8e9; font-size: 15px; font-weight: 550; text-shadow: 0 1px 3px #050d1e,0 0 10px #061327,0 0 20px #071127;
 }
+#labels .question {
+  max-width: 8.4em; text-wrap: balance;
+  text-shadow: 0 1px 2px #050d1e,0 0 4px #050d1e,0 0 9px #061327,0 0 16px #071127;
+}
 #hint { max-width: 230px; border: 1px solid var(--edge); background: #081326f5; pointer-events: none; border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.45 }
 #hint small { color: var(--gold); display: block; margin-top: 4px }
 #guide { display: flex; justify-content: space-between; padding: 10px 0 max(23px, env(safe-area-inset-bottom)); align-items: center; gap: 16px; font-size: 14px }
@@ -670,17 +674,12 @@ function createSky(THREE,canvas,context) {
   world.add(sparks);
   const labels = $('#labels'), hint = $('#hint'), stars = $('#backdrop'), hills = $('#hills');
   const random = randomSequence(58);
-  const clusters = categories.map(category => {
-    const label = document.createElement('span');
-    label.textContent = category.short;
-    labels.append(label);
-    const items = category.objections.map(o => ({
-      o, phase:random()*Math.PI*2, speed:.72+random()*.61, tint:random(),
-      lift:random(), depth:random(), current:{}, highlight:0
-    }));
-    return {label,items};
-  });
-  const items = clusters.flatMap(c => c.items), visibleItems = [];
+  const clusters = categories.map(category => category.objections.map(o => ({
+    o, phase:random()*Math.PI*2, speed:.72+random()*.61, tint:random(),
+    lift:random(), depth:random(), current:{}, highlight:0
+  })));
+  const items = clusters.flat(), visibleItems = [];
+  const captions = [], spareLabels = [];
   const pointers = new Map();
   const step = Math.PI*2/clusters.length;
   const clamp = (n,min=0,max=1) => Math.max(min,Math.min(max,n));
@@ -688,7 +687,8 @@ function createSky(THREE,canvas,context) {
   const smooth = t => t*t*(3-2*t);
   const wrap = a => Math.atan2(Math.sin(a),Math.cos(a));
   const byDepth = (a,b) => a.z-b.z;
-  let width, height, radius, pixelRatio, slow = 0;
+  const byPriority = (a,b) => b.priority-a.priority;
+  let width, height, radius, pixelRatio, slow = 0, nextLayout = 0;
   let frame, last, elapsed = 0, idle = 0, visible = true, paused = motion.matches;
   let angle = 0, zoom = 1, pan = 0, spin = 0, rise = 0, returning;
   let hover, focus, approach = 0, shift, closeup, transition = 1;
@@ -703,6 +703,7 @@ function createSky(THREE,canvas,context) {
   function arrange(animate = false) {
     if (animate) reset();
     if (sky.hidden) return;
+    nextLayout = 0;
     if (width!==sky.clientWidth || height!==sky.clientHeight) {
       width = sky.clientWidth;
       height = sky.clientHeight;
@@ -715,19 +716,21 @@ function createSky(THREE,canvas,context) {
       if (focus) frameAnswer();
     }
     const rank = new Map(ranked.map((o,i) => [o,i]));
-    for (const c of clusters) c.items.sort((a,b) => rank.get(a.o)-rank.get(b.o));
-    clusters.sort((a,b) => rank.get(a.items[0].o)-rank.get(b.items[0].o));
+    for (const cluster of clusters) cluster.sort((a,b) => rank.get(a.o)-rank.get(b.o));
+    clusters.sort((a,b) => rank.get(a[0].o)-rank.get(b[0].o));
     const scatter = randomSequence(89);
     const compact = width<620;
     const size = Math.min(height/390,compact ? .79 : 1.12);
     const max = Math.max(3,count(ranked[0]));
     transition = animate && !paused ? 0 : 1;
-    clusters.forEach(({items},i) => {
+    clusters.forEach((items,i) => {
       const slot = Math.ceil(i/2)*(i%2 ? -1 : 1);
       const base = slot*step;
       const y = height*(slot%2 ? .686 : .272) + (i ? (scatter()-.5)*height*.082 : 0);
       const placed = [];
       items.forEach((item,j) => {
+        item.leader = !j;
+        item.labelWidth = 0;
         const weight = count(item.o)/max;
         const diameter = size*(8+58*weight**1.78);
         let dx = 0, dy = 0, best = -Infinity;
@@ -876,33 +879,135 @@ function createSky(THREE,canvas,context) {
     sparks.visible = glide<1;
     paint(visibleItems);
     renderer.render(world,camera);
-    for (const {items,label} of clusters) {
-      const main = items[0], top = main.screenY + main.size*.79 + 6;
-      const opacity = main.opacity && clamp((main.opacity-.15)*2.3)*clamp(1-glide*4)*
-        clamp((Math.min(main.x,width-main.x)-28)/26)*clamp((height-top-16)/18)*
-        clamp((transition-.48)*2)*clamp((top-18)/30)*smooth(clamp((elapsed-1.35)/.64));
-      const hidden = !opacity;
-      if (label.hidden!==hidden) label.hidden = hidden;
-      if (opacity) {
-        const edge = width < 620 ? 59 : 78;
-        label.style.opacity = opacity;
-        label.style.transform = 'translate3d('+clamp(main.x,edge,width-edge)+'px,'+top+'px,0) translateX(-50%)';
+    drawLabels(now,dt,glide);
+    if (!paused) wake();
+  }
+
+  // Keep one caption per candidate. Recycle spans before measuring new text in one batch.
+  function collectLabels() {
+    captions.length = 0;
+    // The first zoom step picks out the biggest lanterns. At 3x even small ones qualify.
+    const cutoff = Math.max(15,(width<620 ? 60 : 78)/zoom**1.5);
+    for (const item of items) {
+      const question = zoom>1.05 && item.size>=cutoff-(item.showQuestion ? 2 : 0);
+      if (item.opacity>.15 && item.x>=0 && item.x<=width && item.screenY+item.size*.7>0 &&
+          (question || item.leader)) {
+        item.priority = item.size + (item.shown ? 2 : 0);
+        if (item.showQuestion!==question) item.labelWidth = item.fade = 0;
+        item.showQuestion = question;
+        captions.push(item);
+      } else if (item.label) {
+        item.label.hidden = true;
+        spareLabels.push(item.label);
+        item.label = null;
+        item.shown = item.showQuestion = item.above = false;
       }
     }
-    if (!paused) wake();
+    captions.sort(byPriority);
+    for (const item of captions) {
+      if (!item.label) {
+        item.label = spareLabels.pop() || document.createElement('span');
+        if (!item.label.parentNode) labels.append(item.label);
+        item.labelWidth = 0;
+      }
+      if (!item.labelWidth) {
+        item.label.textContent = item.showQuestion ? item.o.label : item.o.category.short;
+        item.label.classList.toggle('question',item.showQuestion);
+        item.label.hidden = false;
+      }
+    }
+    for (const item of captions) {
+      if (item.labelWidth) continue;
+      const box = item.label.getBoundingClientRect();
+      item.labelWidth = box.width;
+      item.labelHeight = box.height;
+    }
+  }
+
+  function placeLabel(item,index,above,layout) {
+    const gap = item.size*.79+6;
+    const top = item.screenY+(above ? -gap-item.labelHeight : gap);
+    const bottom = top+item.labelHeight;
+    if (top<2 || bottom>height-2) return false;
+    // Find the clear space around the anchor. Keep visible labels through small shifts.
+    const slack = item.showQuestion ? (item.shown ? 20 : 16) : 0;
+    const margin = item.showQuestion ? 4 : 0;
+    let min = Math.max(margin,item.left-slack), max = Math.min(width-margin-item.labelWidth,item.left+slack);
+    if (layout && item.showQuestion) {
+      for (const other of visibleItems) {
+        if (other===item || other.opacity<.2) continue;
+        const dx = other.size*.46, dy = other.size*.66;
+        if (top>=other.screenY+dy || bottom<=other.screenY-dy) continue;
+        if (other.x<item.x) min = Math.max(min,other.x+dx);
+        else max = Math.min(max,other.x-dx-item.labelWidth);
+      }
+    }
+    const pad = item.shown ? 3 : 7;
+    for (let i=0; i<index; i++) {
+      const other = captions[i];
+      if (!other.shown || top>=other.top+other.labelHeight+pad || bottom<=other.top-pad) continue;
+      if (other.x<item.x) min = Math.max(min,other.left+other.labelWidth+pad);
+      else max = Math.min(max,other.left-pad-item.labelWidth);
+    }
+    if (min>max) return false;
+    const left = clamp(item.left+(layout ? 0 : item.nudge),min,max);
+    item.nudge = left-item.left;
+    item.left = left;
+    item.top = top;
+    item.above = above;
+    return true;
+  }
+
+  function drawLabels(now,dt,glide) {
+    const layout = paused || now>=nextLayout;
+    if (layout) {
+      nextLayout = now+90;
+      collectLabels();
+    }
+    const reveal = clamp(1-glide*4)*clamp((transition-.48)*2)*smooth(clamp((elapsed-1.35)/.64));
+    for (let i=0; i<captions.length; i++) {
+      const item = captions[i], label = item.label;
+      const edge = item.showQuestion ? item.labelWidth/2+4 : width<620 ? 59 : 78;
+      item.left = clamp(item.x,edge,width-edge)-item.labelWidth/2;
+      const inset = Math.min(item.x,width-item.x);
+      let opacity = reveal*clamp((item.opacity-.15)*2.3);
+      if (item.showQuestion) {
+        opacity *= clamp((inset+6)/7)*clamp((item.screenY+item.size*.7)/12);
+        if (layout) label.style.textAlign = item.x<edge/2 ? 'left' : item.x>width-edge/2 ? 'right' : '';
+      } else {
+        if (layout) label.style.textAlign = '';
+        const top = item.screenY+item.size*.79+6;
+        opacity *= clamp((inset-28)/26)*clamp((height-top-16)/18)*clamp((top-18)/30);
+      }
+      // Track the paper every frame, including during fast pans between layout passes.
+      let show = false;
+      if (opacity>0 && (item.shown || layout)) {
+        show = placeLabel(item,i,item.showQuestion && item.above,layout);
+        if (!show && layout && item.showQuestion) show = placeLabel(item,i,!item.above,true);
+      }
+      if (label.hidden===show) label.hidden = !show;
+      item.shown = show;
+      if (!show) {
+        item.fade = 0;
+        continue;
+      }
+      item.fade = paused || !item.showQuestion ? 1 : Math.min(1,item.fade+dt/.2);
+      label.style.opacity = opacity*smooth(item.fade);
+      label.style.transform = 'translate3d('+item.left+'px,'+item.top+'px,0)';
+    }
   }
 
   function pick(e) {
     const rect = sky.getBoundingClientRect();
     let best, nearest = Infinity;
-    for (const {label,items} of clusters) {
-      if (label.hidden || !count(items[0].o)) continue;
-      const box = label.getBoundingClientRect();
-      if (e.clientX>=box.left && e.clientX<=box.right && e.clientY>=box.top && e.clientY<=box.bottom) return items[0];
+    const x = e.clientX-rect.left, y = e.clientY-rect.top;
+    for (const item of captions) {
+      if (item.shown && x>=item.left && x<=item.left+item.labelWidth &&
+          y>=item.top && y<=item.top+item.labelHeight && count(item.o)) return item;
     }
     for (const item of visibleItems) {
       if (item.opacity<.15 || !count(item.o)) continue;
-      const d = Math.hypot(e.clientX-rect.left-item.x,(e.clientY-rect.top-item.screenY)*.8);
+      const d = Math.hypot(x-item.x,(y-item.screenY)*.8);
       if (d<Math.max(16,item.size*.62) && d<nearest) {
         nearest = d;
         best = item;
