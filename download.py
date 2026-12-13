@@ -1,0 +1,67 @@
+"""Download Muslim Lantern audio on Modal through an Evomi residential proxy.
+
+modal run download.py --limit 5          # pilot
+"""
+import json, os, random, string, subprocess, time
+import modal
+
+app = modal.App("lantern-download")
+vol = modal.Volume.from_name("lantern-audio", create_if_missing=True)
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .apt_install("ffmpeg", "curl", "unzip")
+    .run_commands("curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh")
+    .pip_install("yt-dlp[default]")
+)
+CHANNEL = "https://www.youtube.com/@TheMuslimLantern/videos"
+
+
+def proxy_url(session: str) -> str:
+    # Evomi puts session options on the password: one sticky IP per video.
+    e = os.environ
+    return (f"http://{e['EVOMI_PROXY_USER']}:{e['EVOMI_PROXY_PASS']}_session-{session}_lifetime-30"
+            f"@{e['EVOMI_PROXY_HOST']}:{e['EVOMI_PROXY_PORT']}")
+
+
+@app.function(image=image, secrets=[modal.Secret.from_name("evomi-proxy")], timeout=60 * 30)
+def egress() -> str:
+    return subprocess.run(["curl", "-s", "--proxy", proxy_url("probe1234"), "https://ipinfo.io/json"],
+                          capture_output=True, text=True).stdout
+
+
+@app.function(image=image, secrets=[modal.Secret.from_name("evomi-proxy")],
+              volumes={"/audio": vol}, timeout=60 * 30, retries=0, max_containers=4)
+def fetch(video_id: str) -> dict:
+    out = f"/audio/{video_id}.webm"
+    if os.path.exists(out):
+        return {"id": video_id, "ok": True, "skipped": True, "bytes": os.path.getsize(out)}
+    session = "".join(random.choices(string.ascii_lowercase + string.digits, k=10))
+    t = time.time()
+    r = subprocess.run(
+        ["yt-dlp", "--proxy", proxy_url(session), "-f", "bestaudio[abr<=80][ext=webm]/bestaudio[abr<=80]/bestaudio",
+         "--no-playlist", "--retries", "3", "-o", f"/tmp/{video_id}.%(ext)s",
+         f"https://www.youtube.com/watch?v={video_id}"],
+        capture_output=True, text=True)
+    files = [f for f in os.listdir("/tmp") if f.startswith(video_id + ".") and not f.endswith(".part")]
+    if r.returncode or not files:
+        return {"id": video_id, "ok": False, "err": (r.stderr or r.stdout)[-800:]}
+    src = f"/tmp/{files[0]}"
+    dst = f"/audio/{files[0]}"
+    subprocess.run(["cp", src, dst], check=True)
+    vol.commit()
+    return {"id": video_id, "ok": True, "bytes": os.path.getsize(dst), "secs": round(time.time() - t)}
+
+
+@app.local_entrypoint()
+def main(limit: int = 5, probe: bool = False):
+    if probe:
+        print(egress.remote())
+        return
+    ids = subprocess.run(["yt-dlp", "--flat-playlist", "--print", "%(id)s|%(duration)s", CHANNEL],
+                         capture_output=True, text=True).stdout.split()
+    ids = [i.split("|")[0] for i in ids if i.split("|")[1] not in ("NA", "None") and float(i.split("|")[1]) >= 600]
+    picked = ids[:limit]
+    results = list(fetch.map(picked, return_exceptions=True))
+    ok = [r for r in results if isinstance(r, dict) and r.get("ok")]
+    print(json.dumps(results, indent=1, default=str))
+    print(f"{len(ok)}/{len(picked)} ok, {sum(r['bytes'] for r in ok)/1e6:.1f} MB")
