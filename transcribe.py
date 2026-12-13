@@ -212,6 +212,25 @@ def diar(ids: str = ""):
     run_stage("diar", Diar().run, pending(ids))
 
 
+@app.function(image=modal.Image.debian_slim(python_version="3.12"), volumes=mounts, timeout=900)
+def not_english() -> list:
+    """Videos whose transcript isn't English: YouTube served an auto-dubbed track."""
+    vol.reload()
+    common = {"the", "and", "you", "is", "to", "a", "of", "that", "it", "i", "in", "what", "this", "not"}
+    bad = []
+    for f in os.listdir("/audio/asr"):
+        words = json.load(open(f"/audio/asr/{f}"))["text"].split()
+        hits = sum(re.sub(r"[^a-z]", "", w.lower()) in common for w in words)
+        if hits < 0.2 * max(1, len(words)):
+            bad.append(f[:-5])
+    return sorted(bad)
+
+
+@app.local_entrypoint()
+def check_lang():
+    print(",".join(not_english.remote()))
+
+
 @app.local_entrypoint()
 def combine_all(ids: str = ""):
     todo = pending(ids)
