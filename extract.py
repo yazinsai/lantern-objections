@@ -222,7 +222,8 @@ Write for someone with no background in religion or philosophy, reading on a pho
 - label: the question condensed to 2-5 plain words, ideally still a question ("Who created God?"), at most 28 \
 characters, to float beside a lantern.
 - answer: his answer in one or two short sentences, at most 40 words, in plain everyday English (no jargon; explain \
-any Arabic term in a few words). State it as his answer, in his voice of reasoning, not as your own verdict.
+any Arabic term in a few words). State his position directly, in his voice of reasoning, not as your own verdict. \
+It appears under a heading "His answer", so do not open with "He says" or "He argues"; the same goes for points.
 - points: 2 to 4 short supporting points he actually makes, at most 18 words each.
 - best: the number of the excerpt where he answers it most clearly and completely.
 - answered: "clear" if the excerpts show a consistent answer, "partial" if they only show part of one, "none" if \
